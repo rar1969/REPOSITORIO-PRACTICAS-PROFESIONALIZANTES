@@ -1,0 +1,37 @@
+# Mantiene activa la base de Supabase del portal.
+#
+# El plan gratuito de Supabase pausa el proyecto tras una semana sin uso.
+# Este flujo hace una consulta liviana de solo lectura cada 3 días para que
+# registre actividad. Usa la clave pública (anon), la misma que ya está en
+# index.html: no expone nada nuevo. No modifica datos.
+#
+# Se puede correr a mano desde la pestaña Actions → "Mantener activa la base"
+# → "Run workflow".
+
+name: Mantener activa la base
+
+on:
+  schedule:
+    - cron: '37 11 */3 * *'   # cada 3 días, 8:37 hora de Tucumán (11:37 UTC)
+  workflow_dispatch:
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://llvktvzbdwiscfplzigo.supabase.co
+      SUPABASE_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxsdmt0dnpiZHdpc2NmcGx6aWdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0NjI3NTYsImV4cCI6MjEwODAzODc1Nn0.Qkk7Q_hmaS-7x3vn-KYs_AwidpalNcMD_SrPskFuxhg
+    steps:
+      - name: Consulta liviana a la base
+        run: |
+          codigo=$(curl -s -o respuesta.json -w '%{http_code}' \
+            "$SUPABASE_URL/rest/v1/escuelas?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON" \
+            -H "Authorization: Bearer $SUPABASE_ANON")
+          echo "Respuesta HTTP: $codigo"
+          cat respuesta.json; echo
+          if [ "$codigo" != "200" ]; then
+            echo "::error::La base no respondió bien (HTTP $codigo). Si está pausada: supabase.com/dashboard → portal-pp-detyfp → Restore project."
+            exit 1
+          fi
