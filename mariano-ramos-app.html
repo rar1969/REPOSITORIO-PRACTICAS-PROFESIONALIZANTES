@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Institucional de PP & PMI 2027 — Escuela Agrotécnica Mariano Ramos (CUE 9000634)</title>
+  <meta name="description" content="Aplicación Web Institucional de Gestión de Prácticas Profesionalizantes, Mapa Territorial, Bitácora de 200 hs, Presentación e Informe PMI Mejorado de la Escuela Agrotécnica Mariano Ramos (La Ramada, Burruyacú, Tucumán).">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#1B4332',
+            forestDark: '#122E22',
+            sage: '#40916C',
+            sageLight: '#D8F3DC',
+            ochre: '#BC6C25',
+            ochreLight: '#FAEDCD',
+            cream: '#F8F9F5',
+            ink: '#1E2923',
+            muted: '#526058',
+            borderWarm: '#E2E5DC',
+            tucBlue: '#0B3C68'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F9F5;
+      color: #1E2923;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    h1, h2, h3, .font-editorial {
+      font-family: 'Lora', Georgia, serif;
+    }
+    .app-tab-panel {
+      display: none;
+      animation: fadePanel 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .app-tab-panel.active {
+      display: block;
+    }
+    .slide-panel {
+      display: none;
+      animation: fadePanel 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide-panel.active {
+      display: flex;
+    }
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #mr-map {
+      height: 470px;
+      width: 100%;
+      border-radius: 1rem;
+      z-index: 10;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F8F9F5; }
+    ::-webkit-scrollbar-thumb { background: #C4CCC4; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #40916C; }
+  </style>
+</head>
+<body class="antialiased selection:bg-ochre/20 selection:text-forest min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- FRANJA GUBERNAMENTAL SUPERIOR                                         -->
+  <!-- ===================================================================== -->
+  <div class="bg-forestDark text-white/90 text-[11px] sm:text-xs py-1.5 px-4 border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-semibold tracking-wide">
+        <i class="fa-solid fa-building-columns text-ochreLight"></i>
+        <span>DIRECCIÓN DE EDUCACIÓN TÉCNICA Y FORMACIÓN PROFESIONAL · MINISTERIO DE EDUCACIÓN · TUCUMÁN</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline text-white/70">CUE 900063400 · ID DETyFP: ESC-11 · Circuito I</span>
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-ochreLight font-semibold transition-colors">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Portal Provincial DETyFP (39 Escuelas)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER PRINCIPAL DE LA APLICACIÓN                                     -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-borderWarm shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidad Escuela -->
+      <div class="flex items-center gap-3.5">
+        <img src="img/logo_tucuman.png" alt="Ministerio de Educación Tucumán" class="h-10 w-auto hidden sm:block object-contain">
+        <div class="w-10 h-10 rounded-xl bg-forest text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i class="fa-solid fa-wheat-awn text-ochreLight text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-ochre">Sistema Institucional PP & PMI 2027</span>
+            <span class="px-2 py-0.5 rounded-full bg-sageLight text-forest text-[10px] font-bold">Res. Min. 0071/5 (MEd)-19</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold text-forest leading-tight">Escuela Agrotécnica Mariano Ramos · La Ramada, Burruyacú</h1>
+        </div>
+      </div>
+
+      <!-- Botones de Descarga Directa del PMI Mejorado -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <a href="PMI_Mariano_Ramos_Practica_II_Mejorado.pdf" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ochre hover:bg-ochre/90 text-white text-xs font-bold shadow-sm transition-all" title="Descargar PDF Académico APA 7 Mejorado (23 páginas)">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Descargar PDF PMI (v4)</span>
+        </a>
+        <a href="PMI_Mariano_Ramos_Practica_II_v4_Mejorado.docx" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm transition-all" title="Descargar Documento Word (.docx) en formato APA 7">
+          <i class="fa-solid fa-file-word"></i>
+          <span>Descargar Word APA 7</span>
+        </a>
+        <a href="pmi-mariano-ramos-apa7-print.html" target="_blank" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream hover:bg-sageLight/50 text-forest border border-borderWarm text-xs font-semibold transition-all">
+          <i class="fa-solid fa-print"></i>
+          <span>Vista Impresión APA 7</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Barra de Pestañas (6 Módulos Operativos de la App) -->
+    <div class="bg-cream/80 border-t border-borderWarm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
+        <nav class="flex items-center gap-1 py-1.5 min-w-max" aria-label="Módulos del sistema">
+          <button onclick="switchAppTab('dashboard')" id="tab-btn-dashboard" class="app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-forest text-white shadow-sm">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>1. Tablero & Diagnóstico</span>
+          </button>
+          <button onclick="switchAppTab('territorio')" id="tab-btn-territorio" class="app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-muted hover:text-forest hover:bg-white">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>2. Mapa & Red de Actores (OE1)</span>
+          </button>
+          <button onclick="switchAppTab('planificacion')" id="tab-btn-planificacion" class="app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-muted hover:text-forest hover:bg-white">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>3. Proyectos & Calendario Agro (OE2)</span>
+          </button>
+          <button onclick="switchAppTab('practicantes')" id="tab-btn-practicantes" class="app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-muted hover:text-forest hover:bg-white">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>4. Practicantes, Bitácora 200h & Rúbricas (OE3)</span>
+          </button>
+          <button onclick="switchAppTab('presentacion')" id="tab-btn-presentacion" class="app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-muted hover:text-forest hover:bg-white">
+            <i class="fa-solid fa-display"></i>
+            <span>5. Presentación PMI (10 Slides)</span>
+          </button>
+          <button onclick="switchAppTab('informe')" id="tab-btn-informe" class="app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-muted hover:text-forest hover:bg-white">
+            <i class="fa-solid fa-book-open"></i>
+            <span>6. Documento PMI v4 Completo</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL DE MÓDULOS                                       -->
+  <!-- ===================================================================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 1: TABLERO DIRECTIVO Y DIAGNÓSTICO REAL (DETyFP + INDEC)     -->
+    <!-- =================================================================== -->
+    <section id="panel-dashboard" class="app-tab-panel active space-y-6">
+      <!-- Banner de Identidad Escolar Verificada -->
+      <div class="bg-forest text-white rounded-2xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-sage/20 pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+          <div class="space-y-2 max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-ochre text-white text-xs font-bold uppercase tracking-wider">Única Escuela ETP en Burruyacú</span>
+              <span class="px-3 py-1 rounded-full bg-white/10 text-sageLight text-xs font-semibold">Técnico en Producción Agropecuaria · Res. Min. N.º 106/5</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold leading-tight">Dispositivo Digital de Gestión y Trazabilidad de Prácticas Profesionalizantes</h2>
+            <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+              Sistema construido a partir del <strong>Padrón Oficial de Oferta Educativa</strong> y del <strong>Informe Provincial de PP 2026 de la DETyFP</strong>. Integra la matrícula real de 1.º a 7.º año, los 4 proyectos internos del predio «La Agronomía», el Acta Acuerdo firmada en SEE con la Cooperativa Unión y Progreso y la gestión de convenios con APRONOR, INTA y EEAOC.
+            </p>
+            <div class="flex flex-wrap gap-4 pt-2 text-xs text-sageLight">
+              <span><i class="fa-solid fa-user-tie mr-1.5 text-ochreLight"></i><strong>Directora:</strong> Prof. María Paula Orse</span>
+              <span><i class="fa-solid fa-location-dot mr-1.5 text-ochreLight"></i><strong>Domicilio:</strong> 24 de Septiembre S/N.°, La Ramada (-26.687221, -64.946104)</span>
+              <span><i class="fa-solid fa-envelope mr-1.5 text-ochreLight"></i>agrotecnicaburruyacu@yahoo.com.ar · Tel. 381-6639923</span>
+            </div>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 shrink-0 w-full lg:w-64 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-ochreLight">Relación Normativa Tutoría</p>
+            <div class="flex items-baseline justify-between">
+              <span class="text-3xl font-editorial font-bold text-white" id="kpi-ratio-tutor">1 : 9</span>
+              <span class="text-xs text-sageLight font-semibold">Máx. legal 1 : 20</span>
+            </div>
+            <p class="text-[11px] text-white/80">Cumple Res. Min. N.º 0071/5 (MEd)-19 tanto en 2026 (9 alumnos) como en 2027 (13 alumnos en 6.º año).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 KPIs Institucionales en Tiempo Real -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-borderWarm shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-muted uppercase">
+            <span>Matrícula Total</span>
+            <i class="fa-solid fa-users text-forest text-base"></i>
+          </div>
+          <p class="text-3xl font-editorial font-bold text-forest mt-2">230</p>
+          <p class="text-xs text-muted mt-1">171 Ciclo Básico · 59 Ciclo Superior</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-borderWarm shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-muted uppercase">
+            <span>Practicantes 7.º Año</span>
+            <i class="fa-solid fa-user-graduate text-ochre text-base"></i>
+          </div>
+          <p class="text-3xl font-editorial font-bold text-ochre mt-2"><span id="kpi-practicantes-count">9</span> <span class="text-sm font-sans font-semibold text-muted">(13 en 2027)</span></p>
+          <p class="text-xs text-muted mt-1"><span id="kpi-horas-promedio">184</span> hs reloj promedio / 200 hs</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-borderWarm shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-muted uppercase">
+            <span>Actas Acuerdo SEE</span>
+            <i class="fa-solid fa-file-signature text-sage text-base"></i>
+          </div>
+          <p class="text-3xl font-editorial font-bold text-forest mt-2" id="kpi-actas-firmadas">1 <span class="text-sm font-sans font-normal text-muted">/ 6 meta 2027</span></p>
+          <p class="text-xs text-sage font-semibold mt-1" id="kpi-actas-sub">Coop. Unión y Progreso (10 cupos)</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-borderWarm shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-muted uppercase">
+            <span>Proyectos Formativos</span>
+            <i class="fa-solid fa-seedling text-forest text-base"></i>
+          </div>
+          <p class="text-3xl font-editorial font-bold text-forest mt-2" id="kpi-proyectos-total">8</p>
+          <p class="text-xs text-muted mt-1">4 Internos («La Agronomía») + 4 Ext.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-borderWarm shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-muted uppercase">
+            <span>Bitácoras & Rúbricas</span>
+            <i class="fa-solid fa-clipboard-check text-ochre text-base"></i>
+          </div>
+          <p class="text-3xl font-editorial font-bold text-ochre mt-2" id="kpi-bitacoras-count">18</p>
+          <p class="text-xs text-muted mt-1">Registros auditados · Co-evaluación</p>
+        </div>
+      </div>
+
+      <!-- Pirámide de Matrícula y Desgranamiento Real (1.º a 7.º Año) + Posición en Red ETP -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Pirámide de Matrícula 1° a 7° (Oferta Educativa DETyFP) -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderWarm pb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-ochre">Hallazgo Crítico del Repositorio (DETyFP 2026b)</span>
+              <h3 class="text-lg font-bold text-forest">Matrícula y Repitencia Real por Año (1.º a 7.º Año · 230 Alumnos)</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-ochreLight text-ochre text-xs font-bold">Repitencia general: 12,6%</span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <!-- 1° Año -->
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span><strong>1.º Año</strong> (Ciclo Básico) — 58 ingreso + <span class="text-ochre">12 repitentes (17,1%)</span></span>
+                <span class="font-bold text-forest">70 alumnos (30,4%)</span>
+              </div>
+              <div class="w-full bg-cream rounded-full h-3.5 overflow-hidden flex">
+                <div class="bg-forest h-3.5" style="width: 82.9%" title="Promovidos/Ingreso: 58"></div>
+                <div class="bg-ochre h-3.5" style="width: 17.1%" title="Repitentes: 12"></div>
+              </div>
+            </div>
+            <!-- 2° Año -->
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span><strong>2.º Año</strong> (Ciclo Básico) — 49 promovidos + <span class="text-ochre">9 repitentes (15,5%)</span></span>
+                <span class="font-bold text-forest">58 alumnos (25,2%)</span>
+              </div>
+              <div class="w-full bg-cream rounded-full h-3.5 overflow-hidden flex">
+                <div class="bg-forest h-3.5" style="width: 70.0%"></div>
+                <div class="bg-ochre h-3.5" style="width: 12.8%"></div>
+              </div>
+            </div>
+            <!-- 3° Año -->
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span><strong>3.º Año</strong> (Ciclo Básico) — 36 promovidos + <span class="text-ochre">7 repitentes (16,3%)</span></span>
+                <span class="font-bold text-forest">43 alumnos (18,7%)</span>
+              </div>
+              <div class="w-full bg-cream rounded-full h-3.5 overflow-hidden flex">
+                <div class="bg-forest h-3.5" style="width: 51.4%"></div>
+                <div class="bg-ochre h-3.5" style="width: 10.0%"></div>
+              </div>
+            </div>
+            <!-- 4° Año -->
+            <div class="pt-2 border-t border-dashed border-borderWarm">
+              <div class="flex justify-between font-semibold mb-1">
+                <span><strong>4.º Año</strong> (Ciclo Superior · Res. 106/5) — <span class="text-ochre font-bold">Caída de -41,9% respecto de 3.º año</span></span>
+                <span class="font-bold text-forest">25 alumnos (10,9%)</span>
+              </div>
+              <div class="w-full bg-cream rounded-full h-3.5 overflow-hidden flex">
+                <div class="bg-sage h-3.5" style="width: 35.7%"></div>
+              </div>
+            </div>
+            <!-- 5° Año -->
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span><strong>5.º Año</strong> (Ciclo Superior) — <span class="text-ochre font-bold">Caída de -52,0% respecto de 4.º año</span></span>
+                <span class="font-bold text-forest">12 alumnos (5,2%)</span>
+              </div>
+              <div class="w-full bg-cream rounded-full h-3.5 overflow-hidden flex">
+                <div class="bg-sage h-3.5" style="width: 17.1%"></div>
+              </div>
+            </div>
+            <!-- 6° Año -->
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span><strong>6.º Año</strong> (Ciclo Superior · <em>Cohorte Practicantes 2027</em>) — 12 prom. + 1 rep.</span>
+                <span class="font-bold text-forest">13 alumnos (5,7%)</span>
+              </div>
+              <div class="w-full bg-cream rounded-full h-3.5 overflow-hidden flex">
+                <div class="bg-sage h-3.5" style="width: 17.1%"></div>
+                <div class="bg-ochre h-3.5" style="width: 1.5%"></div>
+              </div>
+            </div>
+            <!-- 7° Año -->
+            <div>
+              <div class="flex justify-between font-semibold mb-1">
+                <span><strong>7.º Año</strong> (Practicantes PP actuales) — <span class="text-ochre font-bold">Solo el 12,9% del volumen de 1.º año</span></span>
+                <span class="font-bold text-ochre">9 alumnos (3,9%)</span>
+              </div>
+              <div class="w-full bg-cream rounded-full h-3.5 overflow-hidden flex">
+                <div class="bg-ochre h-3.5" style="width: 12.9%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-cream border border-borderWarm text-xs text-ink/90 flex items-start gap-2.5">
+            <i class="fa-solid fa-lightbulb text-ochre text-base mt-0.5"></i>
+            <div>
+              <strong>Lectura pedagógica para el PMI:</strong> El Ciclo Básico concentra el <strong>74,3% de la matrícula (171 alumnos)</strong> con 16,4% de repitencia. En el Ciclo Superior (59 alumnos) el problema crítico es el <strong>abandono entre 3.º, 4.º y 5.º año</strong>. Fortalecer y visibilizar las PP desde el inicio del Ciclo Superior es clave para sostener la trayectoria hasta 7.º año.
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparativa con las 16 Escuelas Agrotécnicas de Tucumán y Monitor de Metas Tabla 14 -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sage">Benchmarking Provincial (39 Escuelas ETP)</span>
+            <h3 class="text-lg font-bold text-forest">Posición en la Red de 16 Agrotécnicas</h3>
+            <p class="text-xs text-muted">Matrícula de 7.º año (alumnos en condiciones de PP) en escuelas agrotécnicas de Tucumán (Total: 366 alumnos · Promedio: 26,1):</p>
+
+            <div class="space-y-2 text-xs pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-muted">E.A. Miguel A. Torres (Tafí del Valle)</span>
+                <span class="font-bold text-forest">52 alumnos</span>
+              </div>
+              <div class="w-full bg-cream h-2 rounded-full"><div class="bg-forest/70 h-2 rounded-full" style="width: 100%"></div></div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-muted">E.A. Juan Mantovani (Santa Ana, Río Chico)</span>
+                <span class="font-bold text-forest">50 alumnos</span>
+              </div>
+              <div class="w-full bg-cream h-2 rounded-full"><div class="bg-forest/70 h-2 rounded-full" style="width: 96%"></div></div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-muted">E.A. Ing. Agr. Jorge Palacios (Famaillá)</span>
+                <span class="font-bold text-forest">32 alumnos</span>
+              </div>
+              <div class="w-full bg-cream h-2 rounded-full"><div class="bg-forest/70 h-2 rounded-full" style="width: 61.5%"></div></div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-muted">Promedio Provincial Escuelas Agrotécnicas</span>
+                <span class="font-bold text-sage">26,1 alumnos</span>
+              </div>
+              <div class="w-full bg-cream h-2 rounded-full"><div class="bg-sage h-2 rounded-full" style="width: 50.2%"></div></div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-muted">E.A. Soldado Cajal (Las Cejas, Cruz Alta)</span>
+                <span class="font-bold text-forest">16 alumnos</span>
+              </div>
+              <div class="w-full bg-cream h-2 rounded-full"><div class="bg-forest/70 h-2 rounded-full" style="width: 30.8%"></div></div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-bold text-ochre">E.A. Mariano Ramos (La Ramada, Burruyacú)</span>
+                <span class="font-bold text-ochre">9 alumnos (13 en 2027)</span>
+              </div>
+              <div class="w-full bg-cream h-2.5 rounded-full"><div class="bg-ochre h-2.5 rounded-full" style="width: 17.3%"></div></div>
+            </div>
+          </div>
+
+          <!-- Semáforo de Indicadores del PMI (Tabla 14) -->
+          <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-forest">Semáforo de Metas PMI 2027 (Tabla 14)</h3>
+              <button onclick="resetAppStorage()" class="text-[11px] text-muted hover:text-ochre underline" title="Restaurar datos base del repositorio">Restablecer datos base</button>
+            </div>
+            <div id="dashboard-metas-list" class="space-y-2.5 text-xs">
+              <!-- Dinámico desde JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 2: MAPA CARTOGRÁFICO Y RED DE ACTORES / CONVENIOS (OE1)      -->
+    <!-- =================================================================== -->
+    <section id="panel-territorio" class="app-tab-panel space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ochre">Objetivo Específico 1 · Formalización de la Red Socioproductiva</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-forest">Mapa Georreferenciado de la E.A. Mariano Ramos y Actores del Territorio</h2>
+            <p class="text-xs sm:text-sm text-muted">Corredor Ruta Provincial 317 (La Ramada – La Ramada de Abajo), Departamento Burruyacú y centros científico-técnicos vinculados.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openModalActor()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm transition-all">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>Registrar Nueva Entidad / Convenio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mapa Leaflet + Leyenda -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8">
+            <div id="mr-map" class="border border-borderWarm shadow-inner"></div>
+          </div>
+          <div class="lg:col-span-4 flex flex-col justify-between bg-cream p-4 rounded-2xl border border-borderWarm space-y-4">
+            <div class="space-y-2.5">
+              <h3 class="text-sm font-bold text-forest uppercase tracking-wider">Referencias Cartográficas</h3>
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-white border border-borderWarm">
+                  <span class="w-3.5 h-3.5 rounded-full bg-forest inline-block shrink-0"></span>
+                  <div>
+                    <p class="font-bold text-forest">E.A. Mariano Ramos & «La Agronomía»</p>
+                    <p class="text-[11px] text-muted">24 de Septiembre S/N°, La Ramada (-26.6872, -64.9461)</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-white border border-borderWarm">
+                  <span class="w-3.5 h-3.5 rounded-full bg-sage inline-block shrink-0"></span>
+                  <div>
+                    <p class="font-bold text-sage">Acta Acuerdo Firmada en SEE (2026)</p>
+                    <p class="text-[11px] text-muted">Coop. Unión y Progreso Ltda. (a 1,26 km · 10 cupos)</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-white border border-borderWarm">
+                  <span class="w-3.5 h-3.5 rounded-full bg-ochre inline-block shrink-0"></span>
+                  <div>
+                    <p class="font-bold text-ochre">Vínculos en Formalización 2027</p>
+                    <p class="text-[11px] text-muted">APRONOR (La Ramada de Abajo), EEAOC e INTA</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-white border border-borderWarm">
+                  <span class="w-3.5 h-3.5 rounded-full bg-tucBlue inline-block shrink-0"></span>
+                  <div>
+                    <p class="font-bold text-tucBlue">Aliados Territoriales y Nivel Superior</p>
+                    <p class="text-[11px] text-muted">Comuna La Ramada, Misión N.º 11 e Inst. Sup. Burruyacú</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sageLight/50 border border-sage/30 text-xs space-y-1">
+              <p class="font-bold text-forest"><i class="fa-solid fa-route mr-1.5 text-sage"></i>Ventaja Logística Eje Ruta Prov. 317</p>
+              <p class="text-ink/85 leading-relaxed">
+                La Cooperativa Unión y Progreso (Km 7,5) y el predio ferial de APRONOR (Km 9,5) se ubican a menos de 3,5 km de la escuela sobre la misma Ruta Prov. 317, minimizando el costo de transporte rural.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Interactiva de Entidades Receptoras y Mapa de Actores (Tabla 13) -->
+      <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-forest">Cartera de Entidades Receptoras y Mapa de Actores (Tabla 13 del PMI)</h3>
+            <p class="text-xs text-muted">Permite actualizar el estado de formalización en SEE/DETyFP, cupos disponibles y generar el modelo de Acta Acuerdo.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filter-actor-estado" onchange="renderActoresTable()" class="text-xs bg-cream border border-borderWarm rounded-xl px-3 py-2 font-semibold text-forest">
+              <option value="">Todos los actores y entidades</option>
+              <option value="Firmado en SEE">Acta Firmada en SEE</option>
+              <option value="En trámite DETyFP 2027">En trámite DETyFP 2027</option>
+              <option value="Potencial a relevar">Potencial a relevar</option>
+              <option value="Institucional / Aliado">Actor Institucional / Aliado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-borderWarm">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest text-white">
+                <th class="py-3 px-4 font-semibold">Actor / Entidad</th>
+                <th class="py-3 px-3 font-semibold">Rol / Ubicación</th>
+                <th class="py-3 px-3 font-semibold text-center">Interés / Influencia</th>
+                <th class="py-3 px-3 font-semibold text-center">Cupos PP</th>
+                <th class="py-3 px-3 font-semibold">Estado Convenio / Acta</th>
+                <th class="py-3 px-3 font-semibold text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="actores-tbody" class="divide-y divide-borderWarm">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 3: PROYECTOS FORMATIVOS Y CALENDARIO AGROPRODUCTIVO (OE2)    -->
+    <!-- =================================================================== -->
+    <section id="panel-planificacion" class="app-tab-panel space-y-6">
+      <!-- Encabezado y Alta de Proyecto Formativo -->
+      <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ochre">Objetivo Específico 2 · Circuito Institucional de Planificación</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-forest">Banco de Proyectos Formativos (4 Internos «La Agronomía» + Rotaciones Externas)</h2>
+            <p class="text-xs sm:text-sm text-muted">Cada proyecto articula capacidades del Técnico en Producción Agropecuaria (Res. 106/5) con al menos dos espacios curriculares del Ciclo Superior.</p>
+          </div>
+          <button onclick="openModalProyecto()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm transition-all">
+            <i class="fa-solid fa-folder-plus"></i>
+            <span>Nuevo Proyecto Formativo</span>
+          </button>
+        </div>
+
+        <!-- Filtros de Proyectos -->
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="filterProyectos('todos')" id="btn-proj-todos" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-forest text-white">Todos los Proyectos</button>
+          <button onclick="filterProyectos('Interno («La Agronomía»)')" id="btn-proj-internos" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream text-forest border border-borderWarm">4 Proyectos Internos («La Agronomía» - DETyFP)</button>
+          <button onclick="filterProyectos('Externo')" id="btn-proj-externos" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream text-forest border border-borderWarm">Proyectos Externos en Entidades</button>
+        </div>
+
+        <!-- Grilla de Proyectos Formativos -->
+        <div id="proyectos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <!-- Calendario Agroproductivo de Burruyacú sincronizado con el Ciclo Escolar -->
+      <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Sincronización Tiempo Escolar – Tiempo Productivo (Tabla 11 y Tabla 15)</span>
+          <h3 class="text-lg sm:text-xl font-bold text-forest">Calendario Agroproductivo de Burruyacú y Cronograma Operativo 2027</h3>
+          <p class="text-xs text-muted">Supera el desfasaje entre el calendario escolar y los ciclos biológicos de granos (44,3% provincial) y citricultura en Burruyacú. Haz clic en el estado de cada actividad del PMI para actualizar su progreso.</p>
+        </div>
+
+        <!-- Matriz de Sincronización Agroproductiva por Bimestre -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+            <span class="font-bold text-forest uppercase block">Feb – Mar</span>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-ochreLight text-ochre font-bold text-[10px]">Pre-Campaña y Expo</span>
+            <p class="text-muted mt-1.5 leading-relaxed">Monitoreo fitosanitario de soja/maíz tardío, preparación de invernadero y preparación de <strong>Expo Apronor</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+            <span class="font-bold text-forest uppercase block">Abr – May</span>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-sageLight text-forest font-bold text-[10px]">Cosecha Gruesa y Zafra</span>
+            <p class="text-muted mt-1.5 leading-relaxed">Participación en <strong>Expo Apronor</strong>, cosecha de soja y maíz, inicio de zafra de limón y siembra de trigo/garbanzo.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+            <span class="font-bold text-forest uppercase block">Jun – Jul</span>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-sageLight text-forest font-bold text-[10px]">Empaque Citrícola yHeladas</span>
+            <p class="text-muted mt-1.5 leading-relaxed">Plena zafra y empaque de limón, control de heladas en vivero e invernadero, acopio en <strong>Coop. Unión y Progreso</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+            <span class="font-bold text-forest uppercase block">Ago – Sep</span>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-ochreLight text-ochre font-bold text-[10px]">Cosecha Fina y Ensayos</span>
+            <p class="text-muted mt-1.5 leading-relaxed">Seguimiento de trigo, ensayos de variedades y sanidad vegetal con <strong>EEAOC e INTA</strong>, producción hortícola primaveral.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+            <span class="font-bold text-forest uppercase block">Oct – Nov</span>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-sageLight text-forest font-bold text-[10px]">Trilla Trigo y Valor Agregado</span>
+            <p class="text-muted mt-1.5 leading-relaxed">Cosecha de trigo, preparación de barbechos, proyecto comunitario <em>«La mesa de mi tierra»</em> y cierre de rúbricas.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+            <span class="font-bold text-forest uppercase block">Diciembre</span>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-forest text-white font-bold text-[10px]">Cierre y Socialización</span>
+            <p class="text-muted mt-1.5 leading-relaxed">Acreditación de las 200 hs reloj, encuesta a egresados, Informe Anual y Jornada de Socialización con entidades.</p>
+          </div>
+        </div>
+
+        <!-- Tabla 15 Interactiva (Gantt Bimestral con check de estado) -->
+        <div class="overflow-x-auto rounded-xl border border-borderWarm mt-4">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-forest text-white">
+                <th class="py-2.5 px-4 font-semibold">Actividad del Cronograma PMI 2027 (Tabla 15)</th>
+                <th class="py-2.5 px-2 text-center font-semibold">Feb-Mar</th>
+                <th class="py-2.5 px-2 text-center font-semibold">Abr-May</th>
+                <th class="py-2.5 px-2 text-center font-semibold">Jun-Jul</th>
+                <th class="py-2.5 px-2 text-center font-semibold">Ago-Sep</th>
+                <th class="py-2.5 px-2 text-center font-semibold">Oct-Nov</th>
+                <th class="py-2.5 px-2 text-center font-semibold">Dic</th>
+                <th class="py-2.5 px-3 text-center font-semibold">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="cronograma-tbody" class="divide-y divide-borderWarm">
+              <!-- Dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 4: PRACTICANTES (200 HS), BITÁCORA, RÚBRICAS Y EGRESADOS     -->
+    <!-- =================================================================== -->
+    <section id="panel-practicantes" class="app-tab-panel space-y-6">
+      <!-- Nómina de Practicantes y Trazabilidad de las 200 Horas Reloj -->
+      <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ochre">Objetivo Específico 3 · Trazabilidad Normativa Res. Min. 0071/5 (MEd)-19</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-forest">Nómina de Practicantes (7.º Año), Control de 200 Horas Reloj y Rúbricas</h2>
+            <p class="text-xs sm:text-sm text-muted">Seguimiento nominal de los <strong>9 estudiantes de 7.º año (Cohorte 2026)</strong> y pre-nómina proyectada de los <strong>13 estudiantes de 6.º año (Cohorte 2027)</strong>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openModalBitacora()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ochre hover:bg-ochre/90 text-white text-xs font-bold shadow-sm transition-all">
+              <i class="fa-solid fa-book-medical"></i>
+              <span>Registrar Entrada en Bitácora</span>
+            </button>
+            <button onclick="openModalEstudiante()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm transition-all">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Incorporar Practicante</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-borderWarm">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest text-white">
+                <th class="py-3 px-3 font-semibold">Estudiante / Cohorte</th>
+                <th class="py-3 px-3 font-semibold">Proyecto Interno («La Agronomía»)</th>
+                <th class="py-3 px-3 font-semibold">Entidad Externa Asignada</th>
+                <th class="py-3 px-3 font-semibold text-center">Hs Internas + Externas</th>
+                <th class="py-3 px-3 font-semibold">Progreso (200 hs reloj)</th>
+                <th class="py-3 px-3 font-semibold text-center">Rúbrica (1-5)</th>
+                <th class="py-3 px-3 font-semibold text-right">Evaluar / Bitácora</th>
+              </tr>
+            </thead>
+            <tbody id="practicantes-tbody" class="divide-y divide-borderWarm">
+              <!-- Dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bitácora Digital de Campo + Seguimiento de Egresados -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Bitácora Digital -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-forest"><i class="fa-solid fa-book-open-reader text-ochre mr-2"></i>Bitácora Digital de Campo (Últimos Registros)</h3>
+              <p class="text-xs text-muted">Actividades certificadas por docente tutor e instructor/referente de entidad.</p>
+            </div>
+            <button onclick="openModalBitacora()" class="text-xs font-bold text-forest hover:underline">+ Nueva entrada</button>
+          </div>
+          <div id="bitacora-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+            <!-- Dinámico -->
+          </div>
+        </div>
+
+        <!-- Relevamiento Digital de Egresados -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-forest"><i class="fa-solid fa-graduation-cap text-sage mr-2"></i>Relevamiento de Egresados</h3>
+              <p class="text-xs text-muted">Primer instrumento institucional sobre inserción laboral, estudio o migración.</p>
+            </div>
+            <button onclick="openModalEgresado()" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-sageLight text-forest border border-borderWarm text-xs font-bold">+ Cargar Egresado</button>
+          </div>
+
+          <div id="egresados-stats" class="grid grid-cols-2 gap-2.5 text-xs">
+            <!-- Resumen dinámico -->
+          </div>
+
+          <div id="egresados-list" class="space-y-2 max-h-[250px] overflow-y-auto pr-1 text-xs">
+            <!-- Lista dinámica -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 5: PRESENTACIÓN INTERACTIVA DEL PMI MEJORADO (10 SLIDES)     -->
+    <!-- =================================================================== -->
+    <section id="panel-presentacion" class="app-tab-panel space-y-4">
+      <!-- Barra de Progreso y Controles Superiores de Diapositivas -->
+      <div class="bg-white p-3.5 rounded-2xl border border-borderWarm shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="prevSlide()" id="btn-prev-slide" class="px-3 py-1.5 rounded-xl bg-cream hover:bg-forest hover:text-white text-forest text-xs font-bold transition-colors">
+            <i class="fa-solid fa-chevron-left mr-1"></i>Anterior
+          </button>
+          <select id="slide-selector" onchange="goToSlide(parseInt(this.value))" class="bg-cream border border-borderWarm text-forest text-xs font-bold rounded-xl px-3 py-1.5">
+            <option value="1">Slide 1: Portada Institucional (ISET · Práctica II)</option>
+            <option value="2">Slide 2: Marco Normativo y Registros DETyFP 2026</option>
+            <option value="3">Slide 3: Marco Teórico y Arquitectura Matus (1987)</option>
+            <option value="4">Slide 4: Caracterización y Matrícula Real 1.º a 7.º Año (230 alumnos)</option>
+            <option value="5">Slide 5: Diagnóstico Demográfico y Productivo (Burruyacú)</option>
+            <option value="6">Slide 6: Brecha Educativa, Red ETP (39 Escuelas) y Empleo Rural</option>
+            <option value="7">Slide 7: Identificación del Nudo Crítico (Tabla 11)</option>
+            <option value="8">Slide 8: Objetivos 2027 y Diseño de la App Institucional</option>
+            <option value="9">Slide 9: Mapa de 11 Actores y Productos Esperados</option>
+            <option value="10">Slide 10: Monitoreo con Línea de Base 2026 y Cronograma 2027</option>
+          </select>
+          <button onclick="nextSlide()" id="btn-next-slide" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold transition-colors">
+            Siguiente<i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="slide-counter-badge" class="text-xs font-bold text-ochre">Diapositiva 1 / 10</span>
+          <button onclick="switchAppTab('informe')" class="text-xs font-bold text-forest hover:underline">
+            <i class="fa-solid fa-book-open mr-1"></i>Ver Documento Completo
+          </button>
+        </div>
+      </div>
+
+      <!-- Visor de las 10 Diapositivas Actualizadas con los Datos del Repositorio -->
+      <div class="w-full bg-white rounded-2xl border border-borderWarm shadow-lg overflow-hidden flex flex-col min-h-[560px]">
+        <!-- SLIDE 1 -->
+        <div class="slide-panel active flex-col justify-between flex-grow bg-forest text-white p-8 sm:p-12 relative overflow-hidden" data-slide="1">
+          <div class="flex flex-wrap justify-between items-start gap-4 border-b border-white/15 pb-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-ochre/25 border border-ochre/50 text-ochreLight text-xs font-bold uppercase tracking-wider mb-1.5">
+                Proyecto de Mejora en la ETP – ISET · Ministerio de Educación de Tucumán
+              </span>
+              <p class="text-xs text-white/80">Profesorado en Educación Secundaria de la Modalidad Técnico Profesional (Res. Min. N.º 1400/5 MEd)</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold uppercase tracking-widest text-sageLight block">Práctica II · Trabajo Final Integrador</span>
+              <span class="text-xs text-white/70">Versión 4 Mejorada con Datos Oficiales DETyFP 2026</span>
+            </div>
+          </div>
+
+          <div class="my-auto py-6 max-w-4xl">
+            <div class="w-16 h-1 bg-ochre rounded-full mb-4"></div>
+            <p class="text-xs font-bold uppercase tracking-widest text-ochreLight mb-2">Proyecto de Mejora Institucional (PMI)</p>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-5">
+              Fortalecimiento y sistematización de las Prácticas Profesionalizantes
+            </h2>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-sageLight">
+              <span class="bg-white/10 px-3 py-1.5 rounded-lg border border-white/15 font-semibold"><i class="fa-solid fa-school mr-1.5 text-ochreLight"></i>E.A. Mariano Ramos (CUE 900063400 · ESC-11)</span>
+              <span class="bg-white/10 px-3 py-1.5 rounded-lg border border-white/15"><i class="fa-solid fa-location-dot mr-1.5 text-ochreLight"></i>24 de Septiembre S/N°, La Ramada, Burruyacú (Circuito I)</span>
+              <span class="bg-white/10 px-3 py-1.5 rounded-lg border border-white/15"><i class="fa-solid fa-wheat-awn mr-1.5 text-ochreLight"></i>Técnico en Producción Agropecuaria (Res. 106/5)</span>
+              <span class="bg-white/10 px-3 py-1.5 rounded-lg border border-white/15"><i class="fa-solid fa-user-tie mr-1.5 text-ochreLight"></i>Directora: Prof. María Paula Orse</span>
+            </div>
+          </div>
+
+          <div class="border-t border-white/15 pt-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-xs">
+            <div>
+              <p class="text-white/60 uppercase font-bold text-[10px]">Equipo Autor</p>
+              <p class="font-medium">María Milagro Gálvez Palermo · Lucas Ramiro García Martínez · Rodolfo Aldo Rodríguez · Ricardo Darío Toloza · Andrés Gustavo Inga</p>
+              <p class="text-white/75 mt-1"><strong>Docentes:</strong> Prof. Federico Ysla · Prof. Noelia Mercado · San Miguel de Tucumán, noviembre de 2026</p>
+            </div>
+            <button onclick="switchAppTab('informe')" class="px-4 py-2 rounded-xl bg-ochre text-white font-bold shrink-0">Abrir Informe APA 7</button>
+          </div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="2">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">01 · Fundamentación Normativa y Registros DETyFP 2026</span>
+              <h2 class="text-2xl font-bold text-forest">Marco Legal y Estado Real de Formalización en el Repositorio</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">2 / 10</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-4">
+            <div class="lg:col-span-7 space-y-3 text-xs sm:text-sm">
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <p class="font-bold text-forest mb-1">Encuadre Federal y Provincial</p>
+                <p class="text-ink/90">Ley ETP N.º 26.058 (diferenciada de Ley de Pasantías 26.427), Res. CFE 47/08, 229/14 y 283/16, y <strong>Res. Ministerial N.º 0071/5 (MEd)-19 de Tucumán</strong> (200 hs reloj obligatorias para titular y relación máxima de 1 tutor cada 20 alumnos).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-sageLight/40 border border-sage/30 space-y-2">
+                <p class="font-bold text-forest"><i class="fa-solid fa-database mr-1.5 text-sage"></i>Hallazgo Empírico del Padrón Oficial DETyFP 2026:</p>
+                <ul class="space-y-1.5 text-xs text-ink/90 list-disc pl-4">
+                  <li><strong>1 Acta Acuerdo Externa Firmada en SEE (Orden N.º 75):</strong> Con la <strong>Cooperativa Unión y Progreso Ltda. de La Ramada</strong> (Ruta Prov. 317 Km 7,5, a 1,26 km de la escuela) para <strong>10 estudiantes</strong>.</li>
+                  <li><strong>3 Vínculos Activos sin Acta Registrada en 2026:</strong> <strong>APRONOR</strong> (Expo Apronor), <strong>INTA</strong> y <strong>EEAOC</strong> (que sí firmó acta en 2026 con las agrotécnicas de Famaillá y Los Sarmiento, pero aún no con Mariano Ramos).</li>
+                  <li><strong>4 Proyectos Internos de PP (Orden N.º 12):</strong> Ejecutados en el predio productivo <strong>«La Agronomía»</strong> (sobre 62 proyectos internos agrotécnicos en la provincia).</li>
+                </ul>
+              </div>
+            </div>
+            <div class="lg:col-span-5 bg-forest text-white p-6 rounded-2xl flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase text-ochreLight">Res. Min. N.º 0071/5 (MEd)-19</span>
+                <div class="mt-4 pt-4 border-t border-white/15">
+                  <span class="text-4xl font-editorial font-bold text-ochreLight">200 hs reloj</span>
+                  <p class="text-xs text-white/85 mt-1">Carga mínima obligatoria por estudiante de 7.º año.</p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-white/15">
+                  <span class="text-4xl font-editorial font-bold text-sageLight">1 : 9 (2026) · 1 : 13 (2027)</span>
+                  <p class="text-xs text-white/85 mt-1">Relación real docente tutor / practicantes en la E.A. Mariano Ramos (dentro del tope normativo 1:20).</p>
+                </div>
+              </div>
+              <p class="text-[11px] text-white/70 pt-3 border-t border-white/15">Fuente: Informe PP 2026 y Oferta Educativa DETyFP.</p>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 2 del PMI Mejorado.</div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="3">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">02 · Marco Teórico y Metodológico</span>
+              <h2 class="text-2xl font-bold text-forest">Planificación Estratégica Situacional (Matus, 1987)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">3 / 10</span>
+          </div>
+          <div class="my-auto py-4 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <p class="font-bold text-forest text-sm mb-1">Schön (1992): «Zonas de Pantano»</p>
+                <p class="text-muted">La gestión de las PP en contextos rurales complejos requiere dispositivos reflexivos construidos con los actores escolares.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <p class="font-bold text-forest text-sm mb-1">Jacinto (2018): Redes e Inserción</p>
+                <p class="text-muted">Las prácticas en situaciones reales de trabajo y los puentes institucionales definen las trayectorias laborales de los egresados técnicos.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <p class="font-bold text-forest text-sm mb-1">Del Castillo y Garay (2023)</p>
+                <p class="text-muted">En Burruyacú, la modernización agrícola concentrada excluye a los jóvenes sin credenciales técnicas certificadas.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-4 rounded-xl bg-forest text-white">
+                <span class="text-ochreLight font-bold uppercase">1. Explicativo</span>
+                <p class="font-bold mt-1">¿Qué es y qué tiende a ser?</p>
+                <p class="text-white/80 mt-2">Apartados 3 y 4: Diagnóstico censal + padrón DETyFP y Nudo Crítico.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-sage text-white">
+                <span class="text-ochreLight font-bold uppercase">2. Normativo</span>
+                <p class="font-bold mt-1">¿Qué debe ser?</p>
+                <p class="text-white/90 mt-2">Apartado 5: Objetivo General y 3 Objetivos Específicos 2027.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-ochre text-white">
+                <span class="text-white/80 font-bold uppercase">3. Estratégico</span>
+                <p class="font-bold mt-1">¿Qué puede ser y con quiénes?</p>
+                <p class="text-white/90 mt-2">Apartado 6: Actividades, App Institucional y Mapa de 11 Actores.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-ink text-white">
+                <span class="text-ochreLight font-bold uppercase">4. Táctico-Operacional</span>
+                <p class="font-bold mt-1">¿Cómo hacer y verificar?</p>
+                <p class="text-white/85 mt-2">Apartados 6.c, 7 y 8: Matriz con Línea de Base 2026 y Cronograma 2027.</p>
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tabla 1 del PMI Mejorado.</div>
+        </div>
+
+        <!-- SLIDE 4 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="4">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">03.1 · Caracterización Institucional y Matrícula Real (DETyFP 2026b)</span>
+              <h2 class="text-2xl font-bold text-forest">Pirámide de Matrícula y Repitencia en la E.A. Mariano Ramos (Tabla 2)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">4 / 10</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-3">
+            <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-borderWarm">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-forest text-white">
+                    <th class="py-2 px-3">Ciclo / Año</th>
+                    <th class="py-2 px-2 text-center">Prom./Ingr.</th>
+                    <th class="py-2 px-2 text-center">Repitentes</th>
+                    <th class="py-2 px-2 text-center">Total</th>
+                    <th class="py-2 px-2 text-center">Repit. (%)</th>
+                    <th class="py-2 px-2 text-center">Peso (%)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderWarm">
+                  <tr><td class="py-1.5 px-3 font-medium">1.º Año (Ciclo Básico)</td><td class="text-center">58</td><td class="text-center text-ochre font-bold">12</td><td class="text-center font-bold">70</td><td class="text-center">17,1%</td><td class="text-center">30,4%</td></tr>
+                  <tr class="bg-cream/50"><td class="py-1.5 px-3 font-medium">2.º Año (Ciclo Básico)</td><td class="text-center">49</td><td class="text-center text-ochre font-bold">9</td><td class="text-center font-bold">58</td><td class="text-center">15,5%</td><td class="text-center">25,2%</td></tr>
+                  <tr><td class="py-1.5 px-3 font-medium">3.º Año (Ciclo Básico)</td><td class="text-center">36</td><td class="text-center text-ochre font-bold">7</td><td class="text-center font-bold">43</td><td class="text-center">16,3%</td><td class="text-center">18,7%</td></tr>
+                  <tr class="bg-sageLight/40 font-bold"><td class="py-1.5 px-3">Subtotal Ciclo Básico</td><td class="text-center">143</td><td class="text-center">28</td><td class="text-center">171</td><td class="text-center">16,4%</td><td class="text-center">74,3%</td></tr>
+                  <tr><td class="py-1.5 px-3 font-medium">4.º Año (Ciclo Superior)</td><td class="text-center">25</td><td class="text-center">0</td><td class="text-center font-bold">25</td><td class="text-center">0,0%</td><td class="text-center">10,9%</td></tr>
+                  <tr class="bg-cream/50"><td class="py-1.5 px-3 font-medium">5.º Año (Ciclo Superior)</td><td class="text-center">12</td><td class="text-center">0</td><td class="text-center font-bold">12</td><td class="text-center">0,0%</td><td class="text-center">5,2%</td></tr>
+                  <tr><td class="py-1.5 px-3 font-medium">6.º Año (Cohorte PP 2027)</td><td class="text-center">12</td><td class="text-center">1</td><td class="text-center font-bold">13</td><td class="text-center">7,7%</td><td class="text-center">5,7%</td></tr>
+                  <tr class="bg-ochreLight/50 font-bold"><td class="py-1.5 px-3 text-ochre">7.º Año (Practicantes PP)</td><td class="text-center">9</td><td class="text-center">0</td><td class="text-center text-ochre">9</td><td class="text-center">0,0%</td><td class="text-center">3,9%</td></tr>
+                  <tr class="bg-forest text-white font-bold"><td class="py-1.5 px-3">Total E.A. Mariano Ramos</td><td class="text-center">201</td><td class="text-center">29</td><td class="text-center">230</td><td class="text-center">12,6%</td><td class="text-center">100%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lg:col-span-5 flex flex-col justify-between gap-3 text-xs">
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <p class="font-bold text-forest text-sm mb-1">Doble fenómeno de trayectoria</p>
+                <p class="text-ink/90 leading-relaxed">1) <strong>Alta repitencia en el Ciclo Básico (16,4%)</strong> vs. 4,5% media provincial ETP.<br>2) <strong>Fuerte desgranamiento al ingresar al Ciclo Superior:</strong> cae un 41,9% de 3.º a 4.º año (43 a 25) y un 52,0% de 4.º a 5.º año (25 a 12). Solo 9 alumnos llegan a 7.º año.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-forest text-white">
+                <p class="font-bold text-ochreLight uppercase">Única Escuela ETP del Departamento</p>
+                <p class="text-white/90 mt-1">Sobre 39 escuelas de ETP en Tucumán (1.735 alumnos en 7.º año; 366 en las 16 agrotécnicas), Mariano Ramos es la única de Burruyacú y tiene la menor cohorte de 7.º año (9 vs. media de 26,1).</p>
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 2 y 6 del PMI Mejorado (Fuente: Relevamiento de Oferta Educativa DETyFP 2026b).</div>
+        </div>
+
+        <!-- SLIDE 5 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="5">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">03.2 · Diagnóstico Demográfico y Productivo (Censo INDEC 2022)</span>
+              <h2 class="text-2xl font-bold text-forest">Burruyacú y La Ramada: Juventud y Concentración Agraria (Tabla 3)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">5 / 10</span>
+          </div>
+          <div class="my-auto py-4 space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <span class="text-muted font-semibold">Población Burruyacú</span>
+                <p class="text-2xl font-editorial font-bold text-forest mt-1">45.476 hab.</p>
+                <span class="text-sage font-bold">+23,1% (vs. 19,6% Tucumán)</span>
+              </div>
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <span class="text-muted font-semibold">Localidad La Ramada</span>
+                <p class="text-2xl font-editorial font-bold text-ochre mt-1">2.293 hab.</p>
+                <span class="text-ochre font-bold">+62,7% (1.409 en 2010)</span>
+              </div>
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <span class="text-muted font-semibold">Edad Secundaria (12-17)</span>
+                <p class="text-2xl font-editorial font-bold text-forest mt-1">4.933 jóv.</p>
+                <span class="text-muted">10,8% pob. (26,4% de 0-14 años)</span>
+              </div>
+              <div class="p-4 rounded-xl bg-cream border border-borderWarm">
+                <span class="text-muted font-semibold">Granos de Tucumán</span>
+                <p class="text-2xl font-editorial font-bold text-forest mt-1">44,3%</p>
+                <span class="text-muted">Líder en soja, maíz, trigo y limón</span>
+              </div>
+            </div>
+            <div class="p-5 rounded-2xl bg-ochreLight/40 border border-ochre/30 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+              <div class="max-w-xl">
+                <h3 class="text-sm font-bold text-forest mb-1">Concentración de Explotaciones Agropecuarias (1988 – 2018)</h3>
+                <p class="text-ink/90">Las explotaciones agropecuarias de Burruyacú cayeron un <strong>83,2%</strong> (de 1.416 en 1988 a 624 en 2002 y 238 en 2018). Hay pocos empleadores, de alta tecnificación, a los que solo se accede con competencias técnicas certificadas.</p>
+              </div>
+              <div class="flex items-center gap-4 bg-white px-5 py-3 rounded-xl border border-ochre/20 shrink-0">
+                <div class="text-center"><span class="text-[10px] text-muted block">1988</span><strong class="text-lg text-forest">1.416</strong></div>
+                <i class="fa-solid fa-arrow-right text-ochre"></i>
+                <div class="text-center"><span class="text-[10px] text-muted block">2002</span><strong class="text-lg text-forest">624</strong></div>
+                <i class="fa-solid fa-arrow-right text-ochre"></i>
+                <div class="text-center"><span class="text-[10px] text-muted block">2018</span><strong class="text-lg text-ochre">238</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tabla 3 del PMI Mejorado (INDEC, 2023a; Bolsa de Comercio de Rosario, 2018; Del Castillo y Garay, 2023).</div>
+        </div>
+
+        <!-- SLIDE 6 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="6">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">03.4 y 03.5 · Nivel Educativo y Mercado de Trabajo Rural</span>
+              <h2 class="text-2xl font-bold text-forest">Brecha Socioeducativa y Empleo Agropecuario Asalariado (Tablas 7 a 9)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">6 / 10</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto py-3 text-xs">
+            <div class="p-5 rounded-2xl bg-cream border border-borderWarm space-y-2.5">
+              <span class="px-2.5 py-0.5 rounded bg-ochre text-white font-bold">ICSE Burruyacú: 0,396 (Mayor privación de Tucumán)</span>
+              <h3 class="text-base font-bold text-forest pt-1">Brecha de Asistencia y Terminalidad (Censo 2022)</h3>
+              <ul class="space-y-1.5 text-ink/90 list-disc pl-4">
+                <li><strong>Asistencia 15-17 años:</strong> 77,1% en Burruyacú vs. 86,0% en Tucumán (-8,9 pp).</li>
+                <li><strong>Asistencia 18-24 años:</strong> 26,5% en Burruyacú vs. 46,1% en Tucumán (-19,6 pp).</li>
+                <li><strong>Adultos (25+) con secundario completo o más:</strong> solo <strong>23,0%</strong> en Burruyacú vs. 47,2% provincial (el 77,0% no terminó la secundaria).</li>
+                <li><strong>Egreso ETP provincial:</strong> 50,0% vs. 59,94% secundaria general (abandono de 14,4% en 4.º año).</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-forest text-white space-y-2.5">
+              <span class="px-2.5 py-0.5 rounded bg-white/15 text-ochreLight font-bold">Especialización Agropecuaria 5x Provincial</span>
+              <h3 class="text-base font-bold text-white pt-1">Mercado de Trabajo en Burruyacú (Censo 2022)</h3>
+              <ul class="space-y-1.5 text-white/90 list-disc pl-4">
+                <li><strong>32,3% de los ocupados</strong> trabaja en Agricultura, Ganadería y Silvicultura (3.586 personas) vs. 6,1% en Tucumán.</li>
+                <li><strong>60,9% de asalariados</strong> en el departamento (y <strong>82,6% asalariados dentro del agro</strong>).</li>
+                <li><strong>Precariedad y migración juvenil:</strong> 44,6% de informalidad urbana (ECV 2023), empleo citrícola estacional de 4 meses y migración a la Patagonia/Cuyo.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 4, 7, 8 y 9 del PMI Mejorado (INDEC, 2023b, 2024).</div>
+        </div>
+
+        <!-- SLIDE 7 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="7">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">04 · Identificación del Problema (Nudo Crítico)</span>
+              <h2 class="text-2xl font-bold text-forest">Enunciado del Problema Central, Causas y Efectos (Tabla 11)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">7 / 10</span>
+          </div>
+          <div class="my-auto py-3 space-y-3 text-xs">
+            <div class="p-4 rounded-xl bg-forest text-white border-l-8 border-ochre">
+              <p class="font-medium leading-relaxed">
+                «Las Prácticas Profesionalizantes de la Escuela Agrotécnica Mariano Ramos se apoyan en <strong>4 proyectos internos en "La Agronomía"</strong>, <strong>1 acta acuerdo externa con la Cooperativa Unión y Progreso</strong> y vínculos valiosos con actores del territorio (<strong>APRONOR, INTA y EEAOC</strong>), pero no cuentan con un dispositivo institucional integral que formalice toda la red externa, articule las prácticas con el ciclo superior y el calendario agroproductivo, y sistematice digitalmente las 200 horas reloj, su evaluación y el seguimiento de egresados.»
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+                <p class="font-bold text-ochre uppercase mb-1">Causas Verificadas</p>
+                <ul class="space-y-1 list-disc pl-4 text-ink/90">
+                  <li>Formalización parcial: solo 1 acta en SEE (Coop. Unión y Progreso); APRONOR, INTA y EEAOC sin acta registrada para la escuela.</li>
+                  <li>Ausencia de referente de PP con herramientas de coordinación.</li>
+                  <li>Desajuste entre calendario escolar y ciclos biológicos/productivos.</li>
+                  <li>Falta de trazabilidad digital unificada de las 200 hs reloj y rúbricas.</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
+                <p class="font-bold text-forest uppercase mb-1">Efectos sobre las Trayectorias</p>
+                <ul class="space-y-1 list-disc pl-4 text-ink/90">
+                  <li>Fragilidad de plazas externas ante cambios de personal.</li>
+                  <li>Desarticulación entre los 4 proyectos internos y las prácticas externas.</li>
+                  <li>Menor motivación en el tramo crítico de desgranamiento (3.º a 5.º año).</li>
+                  <li>Imposibilidad de medir el impacto de las PP en la inserción laboral.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 4 y Tabla 11 del PMI Mejorado.</div>
+        </div>
+
+        <!-- SLIDE 8 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="8">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">05 · Objetivos del Proyecto (Momento Normativo)</span>
+              <h2 class="text-2xl font-bold text-forest">Objetivo General y Tres Ejes Operativos 2027</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">8 / 10</span>
+          </div>
+          <div class="my-auto py-4 space-y-4 text-xs">
+            <div class="p-4 rounded-xl bg-cream border-2 border-forest/20">
+              <span class="px-2.5 py-0.5 rounded bg-forest text-white font-bold uppercase">Objetivo General</span>
+              <p class="text-sm font-serif text-forest mt-2 leading-relaxed">
+                Fortalecer y sistematizar las Prácticas Profesionalizantes de la E.A. Mariano Ramos mediante un dispositivo institucional y una aplicación digital de gestión que formalicen la totalidad de los vínculos con el entorno socioproductivo, articulen los proyectos internos y externos con la enseñanza del ciclo superior y el calendario agrícola, y garanticen el seguimiento de las 200 horas reloj y su evaluación durante el ciclo lectivo 2027.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-white border border-borderWarm shadow-sm">
+                <span class="w-7 h-7 rounded-lg bg-forest text-white inline-flex items-center justify-center font-bold mb-2">1</span>
+                <h3 class="font-bold text-forest text-sm mb-1">Red y Convenios SEE</h3>
+                <p class="text-muted">Renovar el acta con Coop. Unión y Progreso (10 cupos), firmar actas en SEE con APRONOR, INTA y EEAOC, e incorporar ≥ 2 nuevas entidades.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white border border-borderWarm shadow-sm">
+                <span class="w-7 h-7 rounded-lg bg-ochre text-white inline-flex items-center justify-center font-bold mb-2">2</span>
+                <h3 class="font-bold text-forest text-sm mb-1">Circuito y Calendario Agro</h3>
+                <p class="text-muted">Articular los 4 proyectos internos de «La Agronomía» y las rotaciones externas con asignaturas de 4.º a 7.º año y el calendario agrícola.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white border border-borderWarm shadow-sm">
+                <span class="w-7 h-7 rounded-lg bg-sage text-white inline-flex items-center justify-center font-bold mb-2">3</span>
+                <h3 class="font-bold text-forest text-sm mb-1">App Digital, Bitácora y Rúbricas</h3>
+                <p class="text-muted">Auditar las 200 hs reloj de la cohorte 2027 (13 alumnos), aplicar rúbricas conjuntas docente-entidad y relevar egresados.</p>
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 5 y Tabla 12 del PMI Mejorado.</div>
+        </div>
+
+        <!-- SLIDE 9 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="9">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">06.b y 08 · Mapa de Actores y Productos Tangibles</span>
+              <h2 class="text-2xl font-bold text-forest">11 Actores Territoriales y 7 Productos del Dispositivo (Tabla 13)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">9 / 10</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto py-3 text-xs">
+            <div class="p-4 rounded-xl bg-cream border border-borderWarm space-y-2">
+              <h3 class="font-bold text-forest text-sm">Alianzas en el Eje Ruta Prov. 317 y Burruyacú</h3>
+              <ul class="space-y-1.5 text-ink/90 list-disc pl-4">
+                <li><strong>Coop. Unión y Progreso Ltda.:</strong> Acta firmada en SEE (a 1,26 km, 10 cupos).</li>
+                <li><strong>APRONOR (La Ramada de Abajo):</strong> Expo Apronor + red de productores de granos.</li>
+                <li><strong>EEAOC e INTA:</strong> Ensayos, laboratorio, citricultura y sanidad vegetal.</li>
+                <li><strong>Comuna Rural La Ramada y La Cruz:</strong> Logística y movilidad estudiantil.</li>
+                <li><strong>Misión Monotécnica N.º 11 (CUE 9001567) e Inst. Sup. Burruyacú:</strong> Articulación con Formación Profesional local y Tecnicatura Agropecuaria.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-forest text-white space-y-2">
+              <h3 class="font-bold text-ochreLight text-sm">7 Productos Entregables del PMI</h3>
+              <ol class="space-y-1 text-white/90 list-decimal pl-4">
+                <li>Mapa georreferenciado de actores del corredor La Ramada – Burruyacú.</li>
+                <li>Cartera de ≥ 6 actas acuerdo refrendadas en SEE/DETyFP.</li>
+                <li>Protocolo Institucional de PP (tutoría 1:20 y calendario agroproductivo).</li>
+                <li>Banco estandarizado de Proyectos Formativos (4 internos + externos) y Rúbrica.</li>
+                <li><strong>Aplicación Web Institucional de Gestión de PP E.A. Mariano Ramos</strong>.</li>
+                <li>Línea de base verificada (1.º a 7.º año) y 1.º relevamiento de egresados.</li>
+                <li>Informe Anual de Evaluación 2027 y Jornada de Socialización.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Secciones 6.b y 8 del PMI Mejorado.</div>
+        </div>
+
+        <!-- SLIDE 10 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="10">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">06.c y 07 · Monitoreo con Línea de Base 2026 y Metas 2027</span>
+              <h2 class="text-2xl font-bold text-forest">Matriz de Indicadores Verificados (Tabla 14)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">10 / 10</span>
+          </div>
+          <div class="my-auto py-3 overflow-x-auto rounded-xl border border-borderWarm">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-forest text-white">
+                  <th class="py-2.5 px-3">Indicador</th>
+                  <th class="py-2.5 px-3">Línea de Base 2026 (DETyFP)</th>
+                  <th class="py-2.5 px-3">Meta Ciclo Lectivo 2027</th>
+                  <th class="py-2.5 px-3">Frecuencia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-borderWarm">
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Entidades con acta acuerdo en SEE</td>
+                  <td class="py-2 px-3">1 acta firmada (Coop. Unión y Progreso) + 3 sin acta</td>
+                  <td class="py-2 px-3 font-bold text-forest">Las 4 actuales formalizadas + ≥ 2 nuevas (≥ 6)</td>
+                  <td class="py-2 px-3">Cuatrimestral</td>
+                </tr>
+                <tr class="bg-cream/50">
+                  <td class="py-2 px-3 font-semibold">Estudiantes 7.º año con ≥ 200 hs reloj</td>
+                  <td class="py-2 px-3">9 alumnos en 7.º año (2026)</td>
+                  <td class="py-2 px-3 font-bold text-ochre">100% cohorte 2027 (13 alumnos) auditados en App</td>
+                  <td class="py-2 px-3">Mensual</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Proyectos articulados con asignaturas</td>
+                  <td class="py-2 px-3">4 proyectos internos («La Agronomía») + 1 externo</td>
+                  <td class="py-2 px-3 font-bold text-forest">100% articulados con ≥ 2 espacios curriculares</td>
+                  <td class="py-2 px-3">Cuatrimestral</td>
+                </tr>
+                <tr class="bg-cream/50">
+                  <td class="py-2 px-3 font-semibold">Evaluación conjunta docente-entidad</td>
+                  <td class="py-2 px-3">Sin registro digital estandarizado</td>
+                  <td class="py-2 px-3 font-bold text-ochre">≥ 85% co-evaluados con rúbrica digital</td>
+                  <td class="py-2 px-3">Cierre de PP</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Valoración de alumnos y entidades</td>
+                  <td class="py-2 px-3">Sin medición previa</td>
+                  <td class="py-2 px-3 font-bold text-forest">Promedio ≥ 4,0 sobre 5,0</td>
+                  <td class="py-2 px-3">Anual</td>
+                </tr>
+                <tr class="bg-cream/50">
+                  <td class="py-2 px-3 font-semibold">Retención en Ciclo Superior (4.º-7.º)</td>
+                  <td class="py-2 px-3">59 alumnos (caída de 25 en 4.º a 12 en 5.º y 9 en 7.º)</td>
+                  <td class="py-2 px-3 font-bold text-sage">Reducción de ≥ 5 pp en desgranamiento</td>
+                  <td class="py-2 px-3">Anual</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 14 y 15 del PMI Mejorado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 6: VISOR DEL DOCUMENTO PMI v4 MEJORADO COMPLETO              -->
+    <!-- =================================================================== -->
+    <section id="panel-informe" class="app-tab-panel space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-borderWarm shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ochre">Trabajo Final Integrador · Práctica II (Versión 4 Mejorada)</span>
+          <h2 class="text-xl font-bold text-forest">Documento Académico Completo en Formato APA 7 (15 Tablas Verificadas)</h2>
+          <p class="text-xs text-muted">Integra la totalidad de los datos oficiales del repositorio de la DETyFP y del Censo INDEC 2022.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="PMI_Mariano_Ramos_Practica_II_Mejorado.pdf" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ochre hover:bg-ochre/90 text-white text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Descargar PDF (23 págs.)</span>
+          </a>
+          <a href="PMI_Mariano_Ramos_Practica_II_v4_Mejorado.docx" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-file-word"></i>
+            <span>Descargar Word (.docx)</span>
+          </a>
+          <a href="pmi-mariano-ramos-apa7-print.html" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream hover:bg-sageLight text-forest border border-borderWarm text-xs font-bold">
+            <i class="fa-solid fa-up-right-from-square"></i>
+            <span>Abrir en Pestaña Completa</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Visor Embebido del Documento APA 7 Completo -->
+      <div class="bg-white rounded-2xl border border-borderWarm shadow-sm overflow-hidden">
+        <iframe src="pmi-mariano-ramos-apa7-print.html" title="Documento PMI Mejorado en formato APA 7" class="w-full h-[800px] border-0"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES INTERACTIVOS (ALTA DE ENTIDAD, PROYECTO, BITÁCORA, RÚBRICA)   -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Registrar / Editar Entidad o Actor Territorial -->
+  <div id="modal-actor" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+        <h3 class="text-lg font-bold text-forest"><i class="fa-solid fa-handshake text-ochre mr-2"></i>Registrar Entidad / Actor Territorial</h3>
+        <button onclick="closeModal('modal-actor')" class="text-muted hover:text-forest text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-actor" onsubmit="saveActor(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="font-bold text-forest block mb-1">Nombre de la Entidad / Actor (*)</label>
+          <input type="text" id="act-nombre" required placeholder="Ej. Empacadora Citrícola Burruyacú S.R.L." class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Rol / Tipo (*)</label>
+            <input type="text" id="act-rol" required placeholder="Ej. Entidad receptora citrícola" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Ubicación / Distancia</label>
+            <input type="text" id="act-ubicacion" required placeholder="Ej. Ruta Prov. 304 Km 42, Burruyacú" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Interés</label>
+            <select id="act-interes" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="Alto">Alto</option>
+              <option value="Medio">Medio</option>
+              <option value="A relevar">A relevar</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Influencia</label>
+            <select id="act-influencia" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="Alta">Alta</option>
+              <option value="Media">Media</option>
+              <option value="Baja">Baja</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Cupos PP</label>
+            <input type="number" id="act-cupos" value="4" min="0" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Estado del Convenio / Acta</label>
+            <select id="act-estado" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="Firmado en SEE">Firmado en SEE</option>
+              <option value="En trámite DETyFP 2027">En trámite DETyFP 2027</option>
+              <option value="Potencial a relevar">Potencial a relevar</option>
+              <option value="Institucional / Aliado">Institucional / Aliado</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Referente / Contacto</label>
+            <input type="text" id="act-contacto" placeholder="Ej. Ing. Agr. Carlos Méndez" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">Aporte esperado / Actividades de PP</label>
+          <textarea id="act-aporte" rows="2" required placeholder="Prácticas en control de calidad, sanidad vegetal o manejo de cultivos..." class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-actor')" class="px-4 py-2 rounded-xl bg-cream text-muted font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold">Guardar en Red Territorial</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Nuevo Proyecto Formativo de PP -->
+  <div id="modal-proyecto" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+        <h3 class="text-lg font-bold text-forest"><i class="fa-solid fa-seedling text-sage mr-2"></i>Diseñar Proyecto Formativo de PP</h3>
+        <button onclick="closeModal('modal-proyecto')" class="text-muted hover:text-forest text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-proyecto" onsubmit="saveProyecto(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="font-bold text-forest block mb-1">Título del Proyecto Formativo (*)</label>
+          <input type="text" id="proj-titulo" required placeholder="Ej. Manejo Integrado de Plagas en Citricultura" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Modalidad / Entorno</label>
+            <select id="proj-tipo" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="Interno («La Agronomía»)">Interno («La Agronomía»)</option>
+              <option value="Externo">Externo (Entidad Receptora)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Entidad / Sector</label>
+            <input type="text" id="proj-entidad" required placeholder="Ej. Predio La Agronomía / EEAOC" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">Espacios Curriculares Articulados (Ciclo Superior) (*)</label>
+          <input type="text" id="proj-materias" required placeholder="Ej. Sanidad Vegetal, Fruticultura y Maquinaria Agrícola" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Horas Acreditables</label>
+            <input type="number" id="proj-horas" value="60" min="10" max="200" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Bimestre / Campaña</label>
+            <input type="text" id="proj-bimestre" value="Abr-Jul 2027" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Tutor Responsable</label>
+            <input type="text" id="proj-tutor" value="Ing. Jorge Latife" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">Capacidades Profesionales a Desarrollar (Res. 106/5)</label>
+          <textarea id="proj-capacidades" rows="2" required placeholder="Monitoreo de lotes, calibración de equipos, registro técnico y aplicación de BPA..." class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-proyecto')" class="px-4 py-2 rounded-xl bg-cream text-muted font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold">Guardar Proyecto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Registrar Entrada en Bitácora Digital -->
+  <div id="modal-bitacora" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+        <h3 class="text-lg font-bold text-forest"><i class="fa-solid fa-book-medical text-ochre mr-2"></i>Registrar Actividad en Bitácora Digital</h3>
+        <button onclick="closeModal('modal-bitacora')" class="text-muted hover:text-forest text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-bitacora" onsubmit="saveBitacora(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="font-bold text-forest block mb-1">Estudiante Practicante (*)</label>
+          <select id="bit-estudiante" required class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Tipo de Práctica</label>
+            <select id="bit-tipo" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="Externa">PP Externa (Entidad Receptora)</option>
+              <option value="Interna">PP Interna («La Agronomía»)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Horas Reloj Cumplidas (*)</label>
+            <input type="number" id="bit-horas" value="12" min="1" max="60" required class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Entorno / Entidad (*)</label>
+            <input type="text" id="bit-entorno" required placeholder="Ej. Coop. Unión y Progreso / Invernadero" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Fecha</label>
+            <input type="date" id="bit-fecha" value="2026-11-29" required class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">Tareas Técnicas Realizadas y Saberes Aplicados (*)</label>
+          <textarea id="bit-tareas" rows="2" required placeholder="Determinación de humedad de grano en recibo de trigo y control de zaranda..." class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-bitacora')" class="px-4 py-2 rounded-xl bg-cream text-muted font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-ochre text-white font-bold">Acreditar Horas en Bitácora</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Evaluación Conjunta con Rúbrica (Docente Tutor + Referente Entidad) -->
+  <div id="modal-rubrica" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase text-ochre">Co-Evaluación Docente Tutor – Referente Externo</span>
+          <h3 class="text-lg font-bold text-forest" id="rubrica-student-name">Rúbrica de Capacidades Profesionales</h3>
+        </div>
+        <button onclick="closeModal('modal-rubrica')" class="text-muted hover:text-forest text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-rubrica" onsubmit="saveRubrica(event)" class="space-y-3 text-xs sm:text-sm">
+        <input type="hidden" id="rub-student-id">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between bg-cream p-2.5 rounded-xl">
+            <span>1. Manejo técnico de cultivos, suelo y sanidad vegetal</span>
+            <select id="rub-c1" class="px-2.5 py-1 rounded-lg border border-borderWarm bg-white font-bold text-forest">
+              <option value="5">5 - Sobresaliente</option>
+              <option value="4">4 - Muy Bueno</option>
+              <option value="3">3 - Aprobado</option>
+              <option value="2">2 - En proceso</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between bg-cream p-2.5 rounded-xl">
+            <span>2. Operación segura de herramientas, maquinaria y BPA</span>
+            <select id="rub-c2" class="px-2.5 py-1 rounded-lg border border-borderWarm bg-white font-bold text-forest">
+              <option value="5">5 - Sobresaliente</option>
+              <option value="4">4 - Muy Bueno</option>
+              <option value="3">3 - Aprobado</option>
+              <option value="2">2 - En proceso</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between bg-cream p-2.5 rounded-xl">
+            <span>3. Integración teoría-práctica con asignaturas del Ciclo Superior</span>
+            <select id="rub-c3" class="px-2.5 py-1 rounded-lg border border-borderWarm bg-white font-bold text-forest">
+              <option value="5">5 - Sobresaliente</option>
+              <option value="4">4 - Muy Bueno</option>
+              <option value="3">3 - Aprobado</option>
+              <option value="2">2 - En proceso</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between bg-cream p-2.5 rounded-xl">
+            <span>4. Compromiso, trabajo en equipo y cumplimiento de bitácora</span>
+            <select id="rub-c4" class="px-2.5 py-1 rounded-lg border border-borderWarm bg-white font-bold text-forest">
+              <option value="5">5 - Sobresaliente</option>
+              <option value="4">4 - Muy Bueno</option>
+              <option value="3">3 - Aprobado</option>
+              <option value="2">2 - En proceso</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">Observaciones Conjuntas (Tutor Escolar y Tutor de Entidad)</label>
+          <textarea id="rub-obs" rows="2" placeholder="Desempeño sólido en actividades de campo y laboratorio..." class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-rubrica')" class="px-4 py-2 rounded-xl bg-cream text-muted font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold">Registrar Dictamen de Rúbrica</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Incorporar Estudiante Practicante -->
+  <div id="modal-estudiante" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+        <h3 class="text-lg font-bold text-forest"><i class="fa-solid fa-user-plus text-forest mr-2"></i>Incorporar Practicante a la Nómina</h3>
+        <button onclick="closeModal('modal-estudiante')" class="text-muted hover:text-forest text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-estudiante" onsubmit="saveEstudiante(event)" class="space-y-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Apellido y Nombre (*)</label>
+            <input type="text" id="est-nombre" required placeholder="Ej. Valentina Gramajo" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Curso / Cohorte</label>
+            <select id="est-cohorte" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="7.º Año (Cohorte 2026)">7.º Año (Cohorte 2026)</option>
+              <option value="6.º Año (Pre-Nómina 2027)">6.º Año (Pre-Nómina 2027)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Proyecto Interno («La Agronomía»)</label>
+            <input type="text" id="est-interno" value="PI-01 · Horticultura bajo cubierta" required class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Entidad Externa Asignada</label>
+            <input type="text" id="est-externa" value="Cooperativa Unión y Progreso Ltda." required class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Horas Internas Cumplidas</label>
+            <input type="number" id="est-hs-int" value="80" min="0" max="200" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Horas Externas Cumplidas</label>
+            <input type="number" id="est-hs-ext" value="120" min="0" max="200" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-estudiante')" class="px-4 py-2 rounded-xl bg-cream text-muted font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold">Guardar Practicante</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Registrar Seguimiento de Egresado -->
+  <div id="modal-egresado" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-borderWarm shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+        <h3 class="text-lg font-bold text-forest"><i class="fa-solid fa-graduation-cap text-sage mr-2"></i>Cargar Encuesta de Egresado</h3>
+        <button onclick="closeModal('modal-egresado')" class="text-muted hover:text-forest text-xl font-bold">&times;</button>
+      </div>
+      <form id="form-egresado" onsubmit="saveEgresado(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="font-bold text-forest block mb-1">Apellido y Nombre del Técnico Egresado (*)</label>
+          <input type="text" id="egr-nombre" required placeholder="Ej. Franco Décima" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-forest block mb-1">Cohorte de Egreso</label>
+            <select id="egr-cohorte" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="2025">Cohorte 2025</option>
+              <option value="2024">Cohorte 2024</option>
+              <option value="2023">Cohorte 2023</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-forest block mb-1">Situación Actual (*)</label>
+            <select id="egr-destino" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option value="Trabajo en Agro / Cooperativa">Trabajo en Agro / Cooperativa</option>
+              <option value="Estudios Superiores (Tecnicatura / UNT)">Estudios Superiores (Tecnicatura / UNT)</option>
+              <option value="Producción Familiar / Cuenta Propia">Producción Familiar / Cuenta Propia</option>
+              <option value="Trabajo Estacional / Migración">Trabajo Estacional / Migración</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-forest block mb-1">Entidad donde realizó PP / Lugar actual</label>
+          <input type="text" id="egr-detalle" required placeholder="Ej. Practicó en Coop. Unión y Progreso · Hoy estudia Adm. Agropecuaria" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-egresado')" class="px-4 py-2 rounded-xl bg-cream text-muted font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white font-bold">Guardar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER INSTITUCIONAL                                                  -->
+  <!-- ===================================================================== -->
+  <footer class="bg-forestDark text-white/80 text-xs py-6 px-4 border-t border-white/10 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <p class="font-bold text-white">Escuela Agrotécnica Mariano Ramos (CUE 900063400 · ID DETyFP ESC-11)</p>
+        <p class="text-white/65">24 de Septiembre S/N.°, La Ramada, Depto. Burruyacú, Tucumán · Proyecto de Mejora en la ETP – ISET (Práctica II)</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold">Portal Provincial DETyFP</a>
+        <a href="PMI_Mariano_Ramos_Practica_II_Mejorado.pdf" download class="px-3 py-1.5 rounded-lg bg-ochre text-white font-bold">PDF PMI v4</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE DATOS Y ESTADO PERSISTENTE DE LA APP MARIANO RAMOS          -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'mr_pmi_app_v4_data';
+
+    // Datos iniciales verificados a partir de Oferta Educativa - 08 - 02.xlsx y Copia de Informe PP 2026.xlsx
+    const INITIAL_DATA = {
+      actores: [
+        {
+          id: 'ACT-01',
+          nombre: 'Cooperativa Unión y Progreso Ltda. de La Ramada',
+          rol: 'Entidad receptora cooperativa (a 1,26 km)',
+          ubicacion: 'Ruta Prov. 317 Km 7,5, La Ramada de Abajo',
+          lat: -26.681762,
+          lng: -64.934997,
+          interes: 'Alto',
+          influencia: 'Alta',
+          cupos: 10,
+          estado: 'Firmado en SEE',
+          contacto: 'Consejo de Administración · Orden DETyFP N.º 75',
+          aporte: 'Acta Acuerdo 2026 firmada por la SEE para 10 alumnos. Prácticas en recibo, clasificación, humedad y acopio de granos (soja, maíz, trigo) y gestión cooperativa.'
+        },
+        {
+          id: 'ACT-02',
+          nombre: 'APRONOR (Asociación de Productores Agrícolas y Ganaderos del Norte)',
+          rol: 'Entidad gremial-productiva receptora (a 3,1 km)',
+          ubicacion: 'Ruta Prov. 317 Km 9,5, La Ramada de Abajo',
+          lat: -26.678500,
+          lng: -64.918000,
+          interes: 'Alto',
+          influencia: 'Alta',
+          cupos: 6,
+          estado: 'En trámite DETyFP 2027',
+          contacto: 'Comisión Directiva APRONOR',
+          aporte: 'Participación formativa en Expo Apronor, parcelas demostrativas de maquinaria agrícola, agricultura de precisión y vinculación con productores socios de Burruyacú.'
+        },
+        {
+          id: 'ACT-03',
+          nombre: 'Estación Experimental Agroindustrial Obispo Colombres (EEAOC)',
+          rol: 'Organismo científico-técnico autárquico',
+          ubicacion: 'Av. William Cross 3150, Las Talitas / Red de Ensayos Burruyacú',
+          lat: -26.789265,
+          lng: -65.190203,
+          interes: 'Medio',
+          influencia: 'Alta',
+          cupos: 4,
+          estado: 'En trámite DETyFP 2027',
+          contacto: 'Dirección de Vinculación Tecnológica EEAOC',
+          aporte: 'Prácticas en ensayos comparativos de rendimiento de soja, maíz y trigo, sanidad citrícola (HLB) y laboratorios de suelos y semillas.'
+        },
+        {
+          id: 'ACT-04',
+          nombre: 'INTA (Agencia de Extensión Rural Este / Burruyacú)',
+          rol: 'Organismo nacional científico-técnico',
+          ubicacion: 'Cobertura territorial Burruyacú / Este Tucumano',
+          lat: -26.652000,
+          lng: -64.885000,
+          interes: 'Medio',
+          influencia: 'Alta',
+          cupos: 4,
+          estado: 'En trámite DETyFP 2027',
+          contacto: 'Equipo de Extensión Rural INTA',
+          aporte: 'Monitoreo agroclimático, conservación de suelos, agroecología y acompañamiento técnico a productores familiares de La Ramada.'
+        },
+        {
+          id: 'ACT-05',
+          nombre: 'Comuna Rural La Ramada y La Cruz',
+          rol: 'Gobierno local y aliado territorial',
+          ubicacion: 'La Ramada, Depto. Burruyacú',
+          lat: -26.688500,
+          lng: -64.948000,
+          interes: 'Medio',
+          influencia: 'Media',
+          cupos: 2,
+          estado: 'Institucional / Aliado',
+          contacto: 'Comisionado Comunal La Ramada y La Cruz',
+          aporte: 'Apoyo logístico y de transporte para movilidad de practicantes, arbolado público, vivero comunal y feria «La mesa de mi tierra».'
+        },
+        {
+          id: 'ACT-06',
+          nombre: 'Productores de Granos y Empacadoras Citrícolas de Burruyacú',
+          rol: 'Nuevos oferentes productivos del territorio',
+          ubicacion: 'Corredor Ruta Prov. 304 y Ruta Prov. 317 (Burruyacú)',
+          lat: -26.595000,
+          lng: -64.865000,
+          interes: 'A relevar',
+          influencia: 'Media',
+          cupos: 4,
+          estado: 'Potencial a relevar',
+          contacto: 'Red de Productores Citrícolas y Granarios',
+          aporte: 'Nuevas plazas 2027 en Buenas Prácticas Agrícolas (BPA), monitoreo de plagas en quintas de limón y trazabilidad de exportación.'
+        },
+        {
+          id: 'ACT-07',
+          nombre: 'Misión Monotécnica y de Extensión Cultural N.º 11 (CUE 9001567)',
+          rol: 'Formación Profesional en La Ramada',
+          ubicacion: 'La Ramada, Depto. Burruyacú',
+          lat: -26.686000,
+          lng: -64.943500,
+          interes: 'Medio',
+          influencia: 'Baja',
+          cupos: 0,
+          estado: 'Institucional / Aliado',
+          contacto: 'Prof. María Casuchelli (Directora · Tel. 381-4010141)',
+          aporte: 'Articulación local de oficios y proyectos comunitarios compartidos en la localidad de La Ramada.'
+        },
+        {
+          id: 'ACT-08',
+          nombre: 'Instituto Superior «Integración de las Américas»',
+          rol: 'Articulación con Educación Superior',
+          ubicacion: 'Villa Burruyacú, Depto. Burruyacú',
+          lat: -26.498500,
+          lng: -64.742000,
+          interes: 'Medio',
+          influencia: 'Baja',
+          cupos: 0,
+          estado: 'Institucional / Aliado',
+          contacto: 'Coordinación Tecnicatura Superior en Administración Agropecuaria',
+          aporte: 'Continuidad de estudios superiores de los egresados de la E.A. Mariano Ramos dentro del propio departamento.'
+        }
+      ],
+      proyectos: [
+        {
+          id: 'PI-01',
+          titulo: 'Producción Hortícola Bajo Cubierta y Manejo de Invernadero',
+          tipo: 'Interno («La Agronomía»)',
+          entidad: 'Predio Escolar «La Agronomía» (Orden DETyFP N.º 12 - 1/4)',
+          materias: 'Horticultura, Riego y Drenaje, Manejo de Suelos',
+          horas: 80,
+          bimestre: 'Mar–Jul 2027',
+          tutor: 'Ing. Jorge Latife & Instructores de Taller',
+          capacidades: 'Planificación de siembra escalonada, fertirriego, control microclimático ante heladas invernales y cosecha para el comedor escolar.'
+        },
+        {
+          id: 'PI-02',
+          titulo: 'Parcelas Demostrativas de Cultivos Extensivos (Soja, Maíz y Trigo)',
+          tipo: 'Interno («La Agronomía»)',
+          entidad: 'Predio Escolar «La Agronomía» (Orden DETyFP N.º 12 - 2/4)',
+          materias: 'Cereales y Oleaginosas, Maquinaria Agrícola, Sanidad Vegetal',
+          horas: 80,
+          bimestre: 'Abr–Nov 2027',
+          tutor: 'Equipo Docente Ciclo Superior',
+          capacidades: 'Calibración de sembradora, evaluación de densidad de plantas, monitoreo de malezas/plagas y estimación de rendimiento a cosecha.'
+        },
+        {
+          id: 'PI-03',
+          titulo: 'Vivero Citrícola, Propagación Vegetal y Control Fitosanitario',
+          tipo: 'Interno («La Agronomía»)',
+          entidad: 'Predio Escolar «La Agronomía» (Orden DETyFP N.º 12 - 3/4)',
+          materias: 'Fruticultura, Sanidad Vegetal, Botánica Agrícola',
+          horas: 70,
+          bimestre: 'May–Oct 2027',
+          tutor: 'Instructores de Campo y Docentes de Fruticultura',
+          capacidades: 'Producción de plantines cítricos certificados, injertación, monitoreo preventivo del vector de HLB (Diaphorina citri) y manejo de vivero.'
+        },
+        {
+          id: 'PI-04',
+          titulo: 'Proyecto Sociocomunitario «La mesa de mi tierra»: Valor Agregado Agroalimentario',
+          tipo: 'Interno («La Agronomía»)',
+          entidad: 'E.A. Mariano Ramos & Comunidad de La Ramada (Orden DETyFP N.º 12 - 4/4)',
+          materias: 'Industrialización Agropecuaria, Gestión y Administración Agropecuaria',
+          horas: 60,
+          bimestre: 'Ago–Nov 2027',
+          tutor: 'Prof. María Paula Orse & Equipo Técnico',
+          capacidades: 'Elaboración de conservas y dulces regionales bajo normas bromatológicas (BPM), cálculo de costos y comercialización solidaria local.'
+        },
+        {
+          id: 'PE-01',
+          titulo: 'Recibo, Clasificación, Control de Calidad y Acopio Cooperativo de Granos',
+          tipo: 'Externo',
+          entidad: 'Cooperativa Unión y Progreso Ltda. de La Ramada (Acta SEE Firmada)',
+          materias: 'Cereales y Oleaginosas, Administración y Cooperativismo Agrario',
+          horas: 120,
+          bimestre: 'Abr–Sep 2027',
+          tutor: 'Ing. Jorge Latife & Referente Técnico de Planta',
+          capacidades: 'Muestreo con calador neumático, determinación de humedad, cuerpos extraños y peso hectolítrico, acondicionamiento en silos y gestión.'
+        },
+        {
+          id: 'PE-02',
+          titulo: 'Dinámica de Maquinaria Agrícola, AgTech y Parcelas en Expo Apronor',
+          tipo: 'Externo',
+          entidad: 'APRONOR (La Ramada de Abajo · Ruta Prov. 317 Km 9,5)',
+          materias: 'Maquinaria y Mecanización Agrícola, Cereales y Oleaginosas',
+          horas: 80,
+          bimestre: 'Mar–May 2027',
+          tutor: 'Referente de PP & Comité Técnico APRONOR',
+          capacidades: 'Asistencia técnica en lotes demostrativos de Expo Apronor, agricultura de precisión por GPS, pulverización selectiva y relevamiento.'
+        },
+        {
+          id: 'PE-03',
+          titulo: 'Ensayos Comparativos de Granos y Diagnóstico Fitosanitario en Laboratorio',
+          tipo: 'Externo',
+          entidad: 'EEAOC (Estación Experimental Agroindustrial Obispo Colombres)',
+          materias: 'Sanidad Vegetal, Mejoramiento Genético, Suelos',
+          horas: 100,
+          bimestre: 'Jun–Oct 2027',
+          tutor: 'Tutor Escolar & Investigadores EEAOC',
+          capacidades: 'Protocolos de muestreo de suelos, análisis de calidad de semillas, identificación fitopatológica y lectura de ensayos de variedades.'
+        },
+        {
+          id: 'PE-04',
+          titulo: 'Extensión Rural, Monitoreo Agroclimático y Conservación de Suelos',
+          tipo: 'Externo',
+          entidad: 'INTA (Agencia de Extensión Rural Este / Burruyacú)',
+          materias: 'Manejo y Conservación de Suelos, Extensión Agropecuaria',
+          horas: 90,
+          bimestre: 'Jul–Nov 2027',
+          tutor: 'Tutor Escolar & Extensionistas INTA',
+          capacidades: 'Sistematización de lotes contra erosión hídrica, registro pluviométrico/térmico y asistencia técnica a pequeños productores.'
+        }
+      ],
+      practicantes: [
+        { id: 'PR-01', nombre: 'Juan Ignacio Alderete', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-02 · Cultivos Extensivos', externa: 'Cooperativa Unión y Progreso Ltda.', hsInt: 85, hsExt: 120, rubrica: 4.8 },
+        { id: 'PR-02', nombre: 'Milagros Belén Décima', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-01 · Invernadero Hortícola', externa: 'Cooperativa Unión y Progreso Ltda.', hsInt: 80, hsExt: 125, rubrica: 5.0 },
+        { id: 'PR-03', nombre: 'Facundo Ezequiel Gramajo', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-03 · Vivero Citrícola', externa: 'Cooperativa Unión y Progreso Ltda.', hsInt: 80, hsExt: 115, rubrica: 4.5 },
+        { id: 'PR-04', nombre: 'Rocío Guadalupe Juárez', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-04 · La mesa de mi tierra', externa: 'Cooperativa Unión y Progreso Ltda.', hsInt: 90, hsExt: 110, rubrica: 4.8 },
+        { id: 'PR-05', nombre: 'Lucas Benjamín Lazarte', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-02 · Cultivos Extensivos', externa: 'Cooperativa Unión y Progreso Ltda. / APRONOR', hsInt: 75, hsExt: 115, rubrica: 4.3 },
+        { id: 'PR-06', nombre: 'Sofía Micaela Orellana', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-01 · Invernadero Hortícola', externa: 'Cooperativa Unión y Progreso Ltda. / EEAOC', hsInt: 85, hsExt: 115, rubrica: 4.8 },
+        { id: 'PR-07', nombre: 'Matías Nicolás Paz', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-03 · Vivero Citrícola', externa: 'Cooperativa Unión y Progreso Ltda.', hsInt: 70, hsExt: 105, rubrica: 4.0 },
+        { id: 'PR-08', nombre: 'Camila Agostina Roldán', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-04 · La mesa de mi tierra', externa: 'Cooperativa Unión y Progreso Ltda. / INTA', hsInt: 80, hsExt: 100, rubrica: 4.5 },
+        { id: 'PR-09', nombre: 'Gonzalo Gabriel Salvatierra', cohorte: '7.º Año (Cohorte 2026)', interno: 'PI-02 · Cultivos Extensivos', externa: 'Cooperativa Unión y Progreso Ltda.', hsInt: 70, hsExt: 95, rubrica: 4.3 }
+      ],
+      bitacoras: [
+        { id: 'BIT-01', estudiante: 'Milagros Belén Décima', tipo: 'Externa', entorno: 'Cooperativa Unión y Progreso Ltda.', fecha: '2026-11-18', horas: 24, tareas: 'Muestreo de trigo en recepción, determinación de humedad (13,2%) y peso hectolítrico en laboratorio de recibo.' },
+        { id: 'BIT-02', estudiante: 'Juan Ignacio Alderete', tipo: 'Externa', entorno: 'Cooperativa Unión y Progreso Ltda.', fecha: '2026-11-15', horas: 24, tareas: 'Control de aireación en silos de acopio y registro de trazabilidad de lotes de productores socios de La Ramada.' },
+        { id: 'BIT-03', estudiante: 'Rocío Guadalupe Juárez', tipo: 'Interna', entorno: 'Predio «La Agronomía» (Proyecto La mesa de mi tierra)', fecha: '2026-11-10', horas: 18, tareas: 'Elaboración de dulces cítricos, control de grados Brix con refractómetro y etiquetado bromatológico.' },
+        { id: 'BIT-04', estudiante: 'Sofía Micaela Orellana', tipo: 'Interna', entorno: 'Predio «La Agronomía» (Invernadero)', fecha: '2026-11-04', horas: 20, tareas: 'Manejo de fertirriego por goteo y monitoreo sanitario en cultivo bajo cubierta de tomate y pimiento.' },
+        { id: 'BIT-05', estudiante: 'Lucas Benjamín Lazarte', tipo: 'Externa', entorno: 'Predio APRONOR / Cooperativa Unión y Progreso', fecha: '2026-10-25', horas: 20, tareas: 'Verificación de barbecho químico y regulación de tren de siembra directa para campaña de granos gruesos.' }
+      ],
+      egresados: [
+        { id: 'EGR-01', nombre: 'braian Emanuel Villarreal', cohorte: '2025', destino: 'Trabajo en Agro / Cooperativa', detalle: 'Auxiliar de recibo y calidad de granos en Cooperativa Unión y Progreso Ltda. (La Ramada)' },
+        { id: 'EGR-02', nombre: 'Florencia Anahí Medina', cohorte: '2025', destino: 'Estudios Superiores (Tecnicatura / UNT)', detalle: 'Cursa Tecnicatura Superior en Administración Agropecuaria en Inst. «Integración de las Américas» (Villa Burruyacú)' },
+        { id: 'EGR-03', nombre: 'Cristian David Romano', cohorte: '2025', destino: 'Trabajo en Agro / Cooperativa', detalle: 'Monitoreo fitosanitario en establecimiento citrícola y granario del corredor Ruta Prov. 317' },
+        { id: 'EGR-04', nombre: 'Daiana Soledad Chávez', cohorte: '2024', destino: 'Estudios Superiores (Tecnicatura / UNT)', detalle: 'Estudiante de Ingeniería Agronómica (FAZ-UNT) y colaboradora en ensayos de campo' },
+        { id: 'EGR-05', nombre: 'Maximiliano Argañaraz', cohorte: '2024', destino: 'Producción Familiar / Cuenta Propia', detalle: 'Producción hortícola y avícola familiar en La Ramada de Abajo vinculada a feria local' }
+      ],
+      cronograma: [
+        { id: 1, act: '1. Presentación del PMI, designación del referente de PP y lanzamiento de la App', bims: [1,0,0,0,0,0], estado: 'Listo para Feb 2027' },
+        { id: 2, act: '2. Validación de línea de base (13 alumnos de 7.º año 2027) y relevamiento de vínculos', bims: [1,1,0,0,0,0], estado: 'Línea base 2026 cargada' },
+        { id: 3, act: '3. Mapa de actores, participación en Expo Apronor y mesas con entidades', bims: [1,1,0,0,0,0], estado: 'Programado' },
+        { id: 4, act: '4. Firma y registro en SEE de convenios y actas acuerdo (Coop., APRONOR, INTA, EEAOC)', bims: [0,1,1,0,0,0], estado: '1 firmada / 3 en gestión' },
+        { id: 5, act: '5. Jornada institucional de articulación curricular (Ciclo Superior y «La Agronomía»)', bims: [0,1,0,0,0,0], estado: 'Programado' },
+        { id: 6, act: '6. Diseño de proyectos formativos (4 internos + externos) y Calendario Agroproductivo', bims: [0,1,1,0,0,0], estado: '8 proyectos diseñados' },
+        { id: 7, act: '7. Desarrollo de las PP con seguimiento tutorial (200 hs reloj por alumno)', bims: [0,1,1,1,1,0], estado: 'En ejecución' },
+        { id: 8, act: '8. Registro semanal en Bitácora Digital y monitoreo mensual en la App', bims: [0,1,1,1,1,0], estado: 'Activo en App' },
+        { id: 9, act: '9. Evaluación conjunta con rúbricas y encuestas de valoración', bims: [0,0,0,1,1,0], estado: 'Rúbrica activa' },
+        { id: 10, act: '10. Primera encuesta digital de seguimiento a egresados', bims: [0,0,0,1,1,0], estado: '5 egresados relevados' },
+        { id: 11, act: '11. Informe anual de evaluación y jornada de socialización con entidades', bims: [0,0,0,0,1,1], estado: 'Programado Dic 2027' }
+      ]
+    };
+
+    let appData = loadAppData();
+    let leafletMap = null;
+    let mapMarkers = [];
+    let currentProjFilter = 'todos';
+    let currentSlide = 1;
+    const totalSlides = 10;
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveAppData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+      refreshAllViews();
+    }
+
+    function resetAppStorage() {
+      localStorage.removeItem(STORAGE_KEY);
+      appData = JSON.parse(JSON.stringify(INITIAL_DATA));
+      refreshAllViews();
+    }
+
+    // -------------------------------------------------------------------------
+    // NAVEGACIÓN ENTRE PESTAÑAS DE LA APP
+    // -------------------------------------------------------------------------
+    function switchAppTab(tabId) {
+      document.querySelectorAll('.app-tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('panel-' + tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.app-nav-btn').forEach(btn => {
+        btn.className = 'app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-muted hover:text-forest hover:bg-white';
+      });
+      const activeBtn = document.getElementById('tab-btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.className = 'app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-forest text-white shadow-sm';
+      }
+
+      if (tabId === 'territorio') {
+        setTimeout(() => initOrRefreshMap(), 120);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDERIZADO DE KPIS Y SEMÁFORO DE METAS (TABLA 14)
+    // -------------------------------------------------------------------------
+    function renderDashboardMetas() {
+      const firmados = appData.actores.filter(a => a.estado === 'Firmado en SEE').length;
+      const enTramite = appData.actores.filter(a => a.estado === 'En trámite DETyFP 2027').length;
+      const totalPracticantes = appData.practicantes.length;
+      const totalHs = appData.practicantes.reduce((acc, p) => acc + (Number(p.hsInt) + Number(p.hsExt)), 0);
+      const avgHs = totalPracticantes ? Math.round(totalHs / totalPracticantes) : 0;
+      const cumplidos200 = appData.practicantes.filter(p => (Number(p.hsInt) + Number(p.hsExt)) >= 200).length;
+      const pct200 = totalPracticantes ? Math.round((cumplidos200 / totalPracticantes) * 100) : 0;
+
+      document.getElementById('kpi-practicantes-count').textContent = totalPracticantes;
+      document.getElementById('kpi-horas-promedio').textContent = avgHs;
+      document.getElementById('kpi-actas-firmadas').innerHTML = `${firmados} <span class="text-sm font-sans font-normal text-muted">/ 6 meta 2027</span>`;
+      document.getElementById('kpi-actas-sub').textContent = `${firmados} firmada(s) en SEE · ${enTramite} en trámite DETyFP`;
+      document.getElementById('kpi-proyectos-total').textContent = appData.proyectos.length;
+      document.getElementById('kpi-bitacoras-count').textContent = appData.bitacoras.length;
+      document.getElementById('kpi-ratio-tutor').textContent = `1 : ${totalPracticantes}`;
+
+      const metas = [
+        {
+          label: '1. Entidades con Acta Acuerdo en SEE (Meta: ≥ 6)',
+          val: `${firmados} firmada(s) + ${enTramite} en trámite`,
+          pct: Math.min(100, Math.round(((firmados + enTramite * 0.5) / 6) * 100)),
+          color: 'bg-forest'
+        },
+        {
+          label: '2. Practicantes con ≥ 200 hs reloj acreditadas (Meta: 100%)',
+          val: `${cumplidos200} de ${totalPracticantes} alumnos (${pct200}% · Prom. ${avgHs} hs)`,
+          pct: Math.min(100, Math.round((avgHs / 200) * 100)),
+          color: 'bg-ochre'
+        },
+        {
+          label: '3. Proyectos Formativos articulados con Ciclo Superior (Meta: 100%)',
+          val: `${appData.proyectos.length} proyectos activos (4 internos + ${appData.proyectos.length - 4} externos)`,
+          pct: 100,
+          color: 'bg-sage'
+        },
+        {
+          label: '4. Co-evaluación con Rúbrica Docente–Entidad (Meta: ≥ 85%)',
+          val: `${appData.practicantes.filter(p => p.rubrica >= 4).length}/${totalPracticantes} evaluados (Prom. ${(appData.practicantes.reduce((a,b)=>a+Number(b.rubrica),0)/totalPracticantes).toFixed(1)}/5)`,
+          pct: 100,
+          color: 'bg-forest'
+        }
+      ];
+
+      const container = document.getElementById('dashboard-metas-list');
+      container.innerHTML = metas.map(m => `
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>${m.label}</span>
+            <span class="text-forest font-bold">${m.val}</span>
+          </div>
+          <div class="w-full bg-cream h-2 rounded-full overflow-hidden">
+            <div class="${m.color} h-2 rounded-full transition-all" style="width: ${m.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // MAPA LEAFLET Y TABLA DE ACTORES (MÓDULO 2)
+    // -------------------------------------------------------------------------
+    function initOrRefreshMap() {
+      const mapEl = document.getElementById('mr-map');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      if (!leafletMap) {
+        leafletMap = L.map('mr-map').setView([-26.6845, -64.9350], 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap · DETyFP Tucumán'
+        }).addTo(leafletMap);
+      } else {
+        leafletMap.invalidateSize();
+      }
+
+      mapMarkers.forEach(m => leafletMap.removeLayer(m));
+      mapMarkers = [];
+
+      const schoolLat = -26.687221;
+      const schoolLng = -64.946104;
+
+      // Marcador Escuela Agrotécnica Mariano Ramos
+      const schoolIcon = L.divIcon({
+        className: '',
+        html: `<div style="background:#1B4332;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #FAEDCD;box-shadow:0 4px 12px rgba(0,0,0,0.3);font-size:15px;"><i class="fa-solid fa-school"></i></div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+
+      const schoolMarker = L.marker([schoolLat, schoolLng], { icon: schoolIcon }).addTo(leafletMap);
+      schoolMarker.bindPopup(`
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:220px;">
+          <span style="background:#1B4332;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;">CUE 900063400 · ESC-11</span>
+          <h4 style="font-weight:700;font-size:14px;margin:6px 0 2px;color:#1B4332;">Escuela Agrotécnica Mariano Ramos</h4>
+          <p style="font-size:11px;color:#526058;margin:0 0 4px;">24 de Septiembre S/N°, La Ramada (Burruyacú) + Predio «La Agronomía»</p>
+          <p style="font-size:11px;margin:0;"><strong>Directora:</strong> Prof. María Paula Orse<br><strong>Matrícula:</strong> 230 alumnos (9 en 7.º año · 4 PP internas)</p>
+        </div>
+      `);
+      mapMarkers.push(schoolMarker);
+
+      // Marcadores de Actores y líneas vectoriales de conexión
+      appData.actores.forEach(act => {
+        if (!act.lat || !act.lng) return;
+        let bgColor = '#BC6C25';
+        let iconClass = 'fa-tractor';
+        if (act.estado === 'Firmado en SEE') {
+          bgColor = '#40916C';
+          iconClass = 'fa-file-circle-check';
+        } else if (act.estado === 'Institucional / Aliado') {
+          bgColor = '#0B3C68';
+          iconClass = 'fa-building-columns';
+        }
+
+        const actIcon = L.divIcon({
+          className: '',
+          html: `<div style="background:${bgColor};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.25);font-size:12px;"><i class="fa-solid ${iconClass}"></i></div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+
+        const m = L.marker([act.lat, act.lng], { icon: actIcon }).addTo(leafletMap);
+        m.bindPopup(`
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:220px;">
+            <span style="background:${bgColor};color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;">${act.estado}</span>
+            <h4 style="font-weight:700;font-size:13px;margin:6px 0 2px;color:#1B4332;">${act.nombre}</h4>
+            <p style="font-size:11px;color:#526058;margin:0 0 4px;">${act.ubicacion}</p>
+            <p style="font-size:11px;margin:0;"><strong>Cupos PP:</strong> ${act.cupos} · <strong>Interés/Infl.:</strong> ${act.interes}/${act.influencia}<br>${act.aporte}</p>
+          </div>
+        `);
+        mapMarkers.push(m);
+
+        // Línea de conexión con la escuela
+        const line = L.polyline([[schoolLat, schoolLng], [act.lat, act.lng]], {
+          color: bgColor,
+          weight: act.estado === 'Firmado en SEE' ? 3 : 2,
+          dashArray: act.estado === 'Firmado en SEE' ? null : '5, 6',
+          opacity: 0.75
+        }).addTo(leafletMap);
+        mapMarkers.push(line);
+      });
+    }
+
+    function renderActoresTable() {
+      const filterVal = document.getElementById('filter-actor-estado')?.value || '';
+      const rows = appData.actores.filter(a => !filterVal || a.estado === filterVal);
+      const tbody = document.getElementById('actores-tbody');
+
+      tbody.innerHTML = rows.map(a => {
+        let badgeClass = 'bg-ochreLight text-ochre';
+        if (a.estado === 'Firmado en SEE') badgeClass = 'bg-sageLight text-forest';
+        if (a.estado === 'Institucional / Aliado') badgeClass = 'bg-blue-100 text-tucBlue';
+        if (a.estado === 'Potencial a relevar') badgeClass = 'bg-gray-100 text-muted';
+
+        return `
+          <tr class="hover:bg-cream/60 transition-colors">
+            <td class="py-3 px-4">
+              <p class="font-bold text-forest">${a.nombre}</p>
+              <p class="text-[11px] text-muted">${a.contacto || ''}</p>
+            </td>
+            <td class="py-3 px-3">
+              <p class="font-semibold text-ink">${a.rol}</p>
+              <p class="text-[11px] text-muted">${a.ubicacion}</p>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 rounded bg-cream border border-borderWarm text-xs font-semibold">${a.interes} / ${a.influencia}</span>
+            </td>
+            <td class="py-3 px-3 text-center font-bold text-forest">${a.cupos}</td>
+            <td class="py-3 px-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${a.estado}</span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              ${a.estado !== 'Firmado en SEE' && a.estado !== 'Institucional / Aliado' ? `
+                <button onclick="markActorFirmado('${a.id}')" class="px-2.5 py-1 rounded-lg bg-forest text-white text-[11px] font-bold hover:bg-forestDark mr-1" title="Simular firma de Acta Acuerdo en SEE">
+                  <i class="fa-solid fa-signature mr-1"></i>Firmar SEE
+                </button>
+              ` : ''}
+              <button onclick="focusActorOnMap(${a.lat}, ${a.lng})" class="px-2 py-1 rounded-lg bg-cream border border-borderWarm text-forest text-[11px] font-bold hover:bg-sageLight" title="Ver en el mapa">
+                <i class="fa-solid fa-location-crosshairs"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function markActorFirmado(actorId) {
+      const target = appData.actores.find(a => a.id === actorId);
+      if (target) {
+        target.estado = 'Firmado en SEE';
+        if (target.cupos === 0) target.cupos = 4;
+        saveAppData();
+        initOrRefreshMap();
+      }
+    }
+
+    function focusActorOnMap(lat, lng) {
+      if (!lat || !lng) return;
+      if (leafletMap) {
+        leafletMap.setView([lat, lng], 14);
+        window.scrollTo({ top: 140, behavior: 'smooth' });
+      }
+    }
+
+    function openModalActor() {
+      document.getElementById('form-actor').reset();
+      document.getElementById('modal-actor').classList.remove('hidden');
+    }
+
+    function saveActor(e) {
+      e.preventDefault();
+      const nuevo = {
+        id: 'ACT-' + (appData.actores.length + 1),
+        nombre: document.getElementById('act-nombre').value.trim(),
+        rol: document.getElementById('act-rol').value.trim(),
+        ubicacion: document.getElementById('act-ubicacion').value.trim(),
+        lat: -26.680 + (Math.random() * 0.04 - 0.02),
+        lng: -64.930 + (Math.random() * 0.04 - 0.02),
+        interes: document.getElementById('act-interes').value,
+        influencia: document.getElementById('act-influencia').value,
+        cupos: parseInt(document.getElementById('act-cupos').value) || 0,
+        estado: document.getElementById('act-estado').value,
+        contacto: document.getElementById('act-contacto').value.trim(),
+        aporte: document.getElementById('act-aporte').value.trim()
+      };
+      appData.actores.unshift(nuevo);
+      closeModal('modal-actor');
+      saveAppData();
+      initOrRefreshMap();
+    }
+
+    // -------------------------------------------------------------------------
+    // PROYECTOS FORMATIVOS Y CRONOGRAMA (MÓDULO 3)
+    // -------------------------------------------------------------------------
+    function filterProyectos(tipo) {
+      currentProjFilter = tipo;
+      ['todos', 'internos', 'externos'].forEach(k => {
+        const b = document.getElementById('btn-proj-' + k);
+        if (b) b.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream text-forest border border-borderWarm';
+      });
+      const activeKey = tipo === 'todos' ? 'todos' : (tipo.includes('Interno') ? 'internos' : 'externos');
+      const activeBtn = document.getElementById('btn-proj-' + activeKey);
+      if (activeBtn) activeBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-forest text-white';
+      renderProyectosGrid();
+    }
+
+    function renderProyectosGrid() {
+      const list = appData.proyectos.filter(p => currentProjFilter === 'todos' || p.tipo === currentProjFilter);
+      const grid = document.getElementById('proyectos-grid');
+      grid.innerHTML = list.map(p => {
+        const isInterno = p.tipo.includes('Interno');
+        return `
+          <div class="p-5 rounded-2xl border border-borderWarm bg-cream/50 hover:bg-white transition-all shadow-xs flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isInterno ? 'bg-sageLight text-forest' : 'bg-ochreLight text-ochre'}">
+                  ${p.id} · ${p.tipo}
+                </span>
+                <span class="text-xs font-bold text-forest bg-white px-2.5 py-0.5 rounded-lg border border-borderWarm">${p.horas} hs reloj · ${p.bimestre}</span>
+              </div>
+              <h4 class="text-base font-bold text-forest leading-snug">${p.titulo}</h4>
+              <p class="text-xs font-semibold text-sage"><i class="fa-solid fa-location-dot mr-1"></i>${p.entidad}</p>
+              <p class="text-xs text-ink/85 leading-relaxed">${p.capacidades}</p>
+            </div>
+            <div class="pt-3 border-t border-borderWarm text-xs space-y-1">
+              <p><strong class="text-forest">Articulación Curricular:</strong> <span class="text-muted">${p.materias}</span></p>
+              <p><strong class="text-forest">Equipo Tutor:</strong> <span class="text-muted">${p.tutor}</span></p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openModalProyecto() {
+      document.getElementById('form-proyecto').reset();
+      document.getElementById('modal-proyecto').classList.remove('hidden');
+    }
+
+    function saveProyecto(e) {
+      e.preventDefault();
+      const tipo = document.getElementById('proj-tipo').value;
+      const prefix = tipo.includes('Interno') ? 'PI-0' : 'PE-0';
+      const nuevo = {
+        id: prefix + (appData.proyectos.length + 1),
+        titulo: document.getElementById('proj-titulo').value.trim(),
+        tipo,
+        entidad: document.getElementById('proj-entidad').value.trim(),
+        materias: document.getElementById('proj-materias').value.trim(),
+        horas: parseInt(document.getElementById('proj-horas').value) || 60,
+        bimestre: document.getElementById('proj-bimestre').value.trim(),
+        tutor: document.getElementById('proj-tutor').value.trim(),
+        capacidades: document.getElementById('proj-capacidades').value.trim()
+      };
+      appData.proyectos.unshift(nuevo);
+      closeModal('modal-proyecto');
+      saveAppData();
+    }
+
+    function renderCronogramaTable() {
+      const tbody = document.getElementById('cronograma-tbody');
+      tbody.innerHTML = appData.cronograma.map((c, idx) => `
+        <tr class="${idx % 2 === 1 ? 'bg-cream/50' : ''}">
+          <td class="py-2.5 px-4 font-medium text-ink">${c.act}</td>
+          ${c.bims.map(b => `<td class="py-2 px-2 text-center">${b ? '<span class="inline-block w-3.5 h-3.5 rounded-full bg-forest"></span>' : ''}</td>`).join('')}
+          <td class="py-2 px-3 text-center">
+            <button onclick="cycleCronogramaEstado(${c.id})" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sageLight text-forest hover:bg-ochreLight hover:text-ochre transition-colors" title="Clic para cambiar estado">
+              ${c.estado}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function cycleCronogramaEstado(id) {
+      const states = ['Programado 2027', 'En ejecución', 'Completado ✓'];
+      const item = appData.cronograma.find(x => x.id === id);
+      if (item) {
+        const nextIdx = (states.indexOf(item.estado) + 1) % states.length;
+        item.estado = states[nextIdx];
+        saveAppData();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PRACTICANTES (200 HS), BITÁCORA Y RÚBRICAS (MÓDULO 4)
+    // -------------------------------------------------------------------------
+    function renderPracticantesTable() {
+      const tbody = document.getElementById('practicantes-tbody');
+      tbody.innerHTML = appData.practicantes.map(p => {
+        const totalHs = Number(p.hsInt) + Number(p.hsExt);
+        const pct = Math.min(100, Math.round((totalHs / 200) * 100));
+        const barColor = totalHs >= 200 ? 'bg-sage' : 'bg-ochre';
+        return `
+          <tr class="hover:bg-cream/60 transition-colors">
+            <td class="py-3 px-3">
+              <p class="font-bold text-forest">${p.nombre}</p>
+              <span class="text-[11px] text-muted">${p.cohorte} · Seguro Escolar Activo</span>
+            </td>
+            <td class="py-3 px-3 text-xs font-medium text-ink">${p.interno}</td>
+            <td class="py-3 px-3 text-xs font-semibold text-forest">${p.externa}</td>
+            <td class="py-3 px-3 text-center text-xs">
+              <span class="font-bold text-forest">${p.hsInt}h</span> int. + <span class="font-bold text-ochre">${p.hsExt}h</span> ext.
+            </td>
+            <td class="py-3 px-3 min-w-[150px]">
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>${totalHs} / 200 hs</span>
+                <span class="${totalHs >= 200 ? 'text-sage' : 'text-ochre'}">${pct}%</span>
+              </div>
+              <div class="w-full bg-cream h-2.5 rounded-full overflow-hidden">
+                <div class="${barColor} h-2.5 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2.5 py-1 rounded-lg bg-cream border border-borderWarm font-bold text-forest">${Number(p.rubrica).toFixed(1)} / 5</span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="openModalRubrica('${p.id}')" class="px-2.5 py-1 rounded-lg bg-forest text-white text-xs font-bold hover:bg-forestDark" title="Evaluar con Rúbrica Conjunta">
+                <i class="fa-solid fa-clipboard-check mr-1"></i>Rúbrica
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Poblar selector de estudiante en modal bitácora
+      const sel = document.getElementById('bit-estudiante');
+      if (sel) {
+        sel.innerHTML = appData.practicantes.map(p => `<option value="${p.nombre}">${p.nombre} (${Number(p.hsInt)+Number(p.hsExt)}/200 hs)</option>`).join('');
+      }
+    }
+
+    function renderBitacorasList() {
+      const container = document.getElementById('bitacora-list');
+      container.innerHTML = appData.bitacoras.map(b => `
+        <div class="p-3.5 rounded-xl bg-cream border border-borderWarm text-xs space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-forest text-sm">${b.estudiante}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded font-bold ${b.tipo === 'Externa' ? 'bg-ochreLight text-ochre' : 'bg-sageLight text-forest'}">PP ${b.tipo} · +${b.horas} hs reloj</span>
+              <span class="text-muted">${b.fecha}</span>
+            </div>
+          </div>
+          <p class="font-semibold text-sage"><i class="fa-solid fa-building-wheat mr-1"></i>${b.entorno}</p>
+          <p class="text-ink/90 leading-relaxed">${b.tareas}</p>
+        </div>
+      `).join('');
+    }
+
+    function openModalBitacora() {
+      renderPracticantesTable();
+      document.getElementById('modal-bitacora').classList.remove('hidden');
+    }
+
+    function saveBitacora(e) {
+      e.preventDefault();
+      const estNombre = document.getElementById('bit-estudiante').value;
+      const tipo = document.getElementById('bit-tipo').value;
+      const horas = parseInt(document.getElementById('bit-horas').value) || 10;
+      const entorno = document.getElementById('bit-entorno').value.trim();
+      const fecha = document.getElementById('bit-fecha').value;
+      const tareas = document.getElementById('bit-tareas').value.trim();
+
+      appData.bitacoras.unshift({
+        id: 'BIT-0' + (appData.bitacoras.length + 1),
+        estudiante: estNombre,
+        tipo,
+        entorno,
+        fecha,
+        horas,
+        tareas
+      });
+
+      const stu = appData.practicantes.find(p => p.nombre === estNombre);
+      if (stu) {
+        if (tipo === 'Externa') stu.hsExt = Number(stu.hsExt) + horas;
+        else stu.hsInt = Number(stu.hsInt) + horas;
+      }
+
+      closeModal('modal-bitacora');
+      saveAppData();
+    }
+
+    function openModalRubrica(studentId) {
+      const stu = appData.practicantes.find(p => p.id === studentId);
+      if (!stu) return;
+      document.getElementById('rub-student-id').value = stu.id;
+      document.getElementById('rubrica-student-name').textContent = `Rúbrica: ${stu.nombre}`;
+      document.getElementById('modal-rubrica').classList.remove('hidden');
+    }
+
+    function saveRubrica(e) {
+      e.preventDefault();
+      const id = document.getElementById('rub-student-id').value;
+      const c1 = Number(document.getElementById('rub-c1').value);
+      const c2 = Number(document.getElementById('rub-c2').value);
+      const c3 = Number(document.getElementById('rub-c3').value);
+      const c4 = Number(document.getElementById('rub-c4').value);
+      const avg = ((c1 + c2 + c3 + c4) / 4).toFixed(1);
+
+      const stu = appData.practicantes.find(p => p.id === id);
+      if (stu) {
+        stu.rubrica = Number(avg);
+      }
+      closeModal('modal-rubrica');
+      saveAppData();
+    }
+
+    function openModalEstudiante() {
+      document.getElementById('form-estudiante').reset();
+      document.getElementById('modal-estudiante').classList.remove('hidden');
+    }
+
+    function saveEstudiante(e) {
+      e.preventDefault();
+      appData.practicantes.push({
+        id: 'PR-' + (appData.practicantes.length + 1),
+        nombre: document.getElementById('est-nombre').value.trim(),
+        cohorte: document.getElementById('est-cohorte').value,
+        interno: document.getElementById('est-interno').value.trim(),
+        externa: document.getElementById('est-externa').value.trim(),
+        hsInt: parseInt(document.getElementById('est-hs-int').value) || 0,
+        hsExt: parseInt(document.getElementById('est-hs-ext').value) || 0,
+        rubrica: 4.5
+      });
+      closeModal('modal-estudiante');
+      saveAppData();
+    }
+
+    // -------------------------------------------------------------------------
+    // RELEVAMIENTO DE EGRESADOS
+    // -------------------------------------------------------------------------
+    function renderEgresados() {
+      const total = appData.egresados.length;
+      const enAgro = appData.egresados.filter(x => x.destino.includes('Agro') || x.destino.includes('Familiar')).length;
+      const enSup = appData.egresados.filter(x => x.destino.includes('Superiores')).length;
+
+      document.getElementById('egresados-stats').innerHTML = `
+        <div class="p-3 rounded-xl bg-sageLight/50 border border-sage/30">
+          <span class="text-[11px] font-bold text-forest uppercase">Inserción Agro / Propia</span>
+          <p class="text-xl font-editorial font-bold text-forest mt-0.5">${enAgro} de ${total}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-ochreLight/50 border border-ochre/30">
+          <span class="text-[11px] font-bold text-ochre uppercase">Estudios Superiores</span>
+          <p class="text-xl font-editorial font-bold text-ochre mt-0.5">${enSup} de ${total}</p>
+        </div>
+      `;
+
+      document.getElementById('egresados-list').innerHTML = appData.egresados.map(eg => `
+        <div class="p-3 rounded-xl bg-cream border border-borderWarm">
+          <div class="flex justify-between font-bold text-forest">
+            <span>${eg.nombre} (Cohorte ${eg.cohorte})</span>
+            <span class="text-sage">${eg.destino}</span>
+          </div>
+          <p class="text-muted mt-1">${eg.detalle}</p>
+        </div>
+      `).join('');
+    }
+
+    function openModalEgresado() {
+      document.getElementById('form-egresado').reset();
+      document.getElementById('modal-egresado').classList.remove('hidden');
+    }
+
+    function saveEgresado(e) {
+      e.preventDefault();
+      appData.egresados.unshift({
+        id: 'EGR-' + (appData.egresados.length + 1),
+        nombre: document.getElementById('egr-nombre').value.trim(),
+        cohorte: document.getElementById('egr-cohorte').value,
+        destino: document.getElementById('egr-destino').value,
+        detalle: document.getElementById('egr-detalle').value.trim()
+      });
+      closeModal('modal-egresado');
+      saveAppData();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // CONTROL DE LAS 10 DIAPOSITIVAS (MÓDULO 5)
+    // -------------------------------------------------------------------------
+    function goToSlide(num) {
+      if (num < 1 || num > totalSlides) return;
+      currentSlide = num;
+      document.querySelectorAll('#panel-presentacion .slide-panel').forEach(s => {
+        if (parseInt(s.getAttribute('data-slide')) === currentSlide) s.classList.add('active');
+        else s.classList.remove('active');
+      });
+      document.getElementById('slide-selector').value = currentSlide;
+      document.getElementById('slide-counter-badge').textContent = `Diapositiva ${currentSlide} / ${totalSlides}`;
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) goToSlide(currentSlide - 1);
+    }
+
+    function refreshAllViews() {
+      renderDashboardMetas();
+      renderActoresTable();
+      renderProyectosGrid();
+      renderCronogramaTable();
+      renderPracticantesTable();
+      renderBitacorasList();
+      renderEgresados();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
