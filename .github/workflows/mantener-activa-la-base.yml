@@ -1,37 +1,81 @@
 # Mantiene activa la base de Supabase del portal.
 #
-# El plan gratuito de Supabase pausa el proyecto tras una semana sin uso.
-# Este flujo hace una consulta liviana de solo lectura cada 3 días para que
-# registre actividad. Usa la clave pública (anon), la misma que ya está en
-# index.html: no expone nada nuevo. No modifica datos.
+# El plan gratuito de Supabase pausa el proyecto si no ve suficiente
+# actividad de base de datos en una semana. Una lectura liviana cada 3 días
+# no alcanzó (la base se pausó el 24-25/11/2026), así que ahora:
+#   1. corre TODOS LOS DÍAS;
+#   2. hace una ESCRITURA real con la función latido_mantenimiento()
+#      (migración 006: actualiza una sola fila, la tabla no crece);
+#   3. lee además escuelas, oferentes y casos, como lo haría un visitante;
+#   4. si algo falla, abre un aviso (issue) en el repositorio, que GitHub
+#      manda por correo al dueño.
 #
-# Se puede correr a mano desde la pestaña Actions → "Mantener activa la base"
-# → "Run workflow".
+# Usa la clave pública (anon), la misma que ya está en index.html.
+# Se puede correr a mano: pestaña Actions → "Mantener activa la base" → Run workflow.
 
 name: Mantener activa la base
 
 on:
   schedule:
-    - cron: '37 11 */3 * *'   # cada 3 días, 8:37 hora de Tucumán (11:37 UTC)
+    - cron: '37 11 * * *'   # todos los días, 8:37 hora de Tucumán (11:37 UTC)
   workflow_dispatch:
 
+permissions:
+  issues: write
+
 jobs:
-  consultar:
+  latido:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       SUPABASE_URL: https://llvktvzbdwiscfplzigo.supabase.co
       SUPABASE_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxsdmt0dnpiZHdpc2NmcGx6aWdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0NjI3NTYsImV4cCI6MjEwODAzODc1Nn0.Qkk7Q_hmaS-7x3vn-KYs_AwidpalNcMD_SrPskFuxhg
     steps:
-      - name: Consulta liviana a la base
+      - name: Latido (escritura) y lecturas
         run: |
-          codigo=$(curl -s -o respuesta.json -w '%{http_code}' \
-            "$SUPABASE_URL/rest/v1/escuelas?select=id&limit=1" \
-            -H "apikey: $SUPABASE_ANON" \
-            -H "Authorization: Bearer $SUPABASE_ANON")
-          echo "Respuesta HTTP: $codigo"
-          cat respuesta.json; echo
-          if [ "$codigo" != "200" ]; then
-            echo "::error::La base no respondió bien (HTTP $codigo). Si está pausada: supabase.com/dashboard → portal-pp-detyfp → Restore project."
+          set -u
+          fallo=0
+          llamar () {
+            # $1 = método, $2 = ruta, $3 = descripción
+            codigo=$(curl -s -o respuesta.txt -w '%{http_code}' --retry 3 --retry-delay 20 \
+              -X "$1" "$SUPABASE_URL$2" \
+              -H "apikey: $SUPABASE_ANON" \
+              -H "Authorization: Bearer $SUPABASE_ANON" \
+              -H "Content-Type: application/json" \
+              ${4:+-d "$4"}) || codigo="sin conexión"
+            echo "$3 → HTTP $codigo: $(head -c 200 respuesta.txt 2>/dev/null)"
+            [ "$codigo" = "200" ] || fallo=1
+          }
+          llamar POST "/rest/v1/rpc/latido_mantenimiento" "Latido" '{}'
+          llamar GET  "/rest/v1/escuelas?select=id&limit=5"  "Escuelas"
+          llamar GET  "/rest/v1/oferentes?select=id&limit=5" "Oferentes"
+          llamar GET  "/rest/v1/casos?select=id&limit=5"     "Casos"
+          if [ "$fallo" != "0" ]; then
+            echo "::error::La base no respondió bien. Si está pausada: supabase.com/dashboard → portal-pp-detyfp → Resume project."
             exit 1
           fi
+
+      - name: Avisar por correo si falló
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const titulo = '⚠️ La base del portal no responde (posible pausa de Supabase)';
+            const abiertos = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open'
+            });
+            if (abiertos.data.some(i => i.title === titulo)) return;
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo,
+              title: titulo,
+              body: [
+                'El mantenimiento automático no pudo contactar la base de datos.',
+                '',
+                '**Qué hacer:**',
+                '1. Entrá a https://supabase.com/dashboard y elegí **portal-pp-detyfp**.',
+                '2. Si dice *paused*, tocá **Resume project** (no «Upgrade to Pro»).',
+                '3. Cuando diga *Healthy*, cerrá este aviso.',
+                '',
+                `Ejecución: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+              ].join('\n')
+            });
