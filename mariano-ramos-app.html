@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sistema Institucional de PP & PMI 2027 — Escuela Agrotécnica Mariano Ramos (CUE 9000634)</title>
-  <meta name="description" content="Aplicación Web Institucional de Gestión de Prácticas Profesionalizantes, Mapa Territorial, Bitácora de 200 hs, Presentación e Informe PMI Mejorado de la Escuela Agrotécnica Mariano Ramos (La Ramada, Burruyacú, Tucumán).">
+  <meta name="description" content="Aplicación Web Institucional de Gestión de Prácticas Profesionalizantes, Mapa Territorial, Bitácora de 200 hs, Presentación e Informe PMI v5.1 de la Escuela Agrotécnica Mariano Ramos (La Ramada, Burruyacú, Tucumán).">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -123,13 +123,13 @@
         </div>
       </div>
 
-      <!-- Botones de Descarga Directa del PMI Mejorado -->
+      <!-- Botones de Descarga Directa del PMI v5.1 -->
       <div class="flex items-center gap-2 flex-wrap">
-        <a href="PMI_Mariano_Ramos_Practica_II_Mejorado.pdf" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ochre hover:bg-ochre/90 text-white text-xs font-bold shadow-sm transition-all" title="Descargar PDF Académico APA 7 Mejorado (23 páginas)">
+        <a href="PMI_Mariano_Ramos_Practica_II_v5_1.pdf" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ochre hover:bg-ochre/90 text-white text-xs font-bold shadow-sm transition-all" title="Descargar PDF del PMI v5.1 (APA 7)">
           <i class="fa-solid fa-file-pdf"></i>
-          <span>Descargar PDF PMI (v4)</span>
+          <span>Descargar PDF PMI (v5.1)</span>
         </a>
-        <a href="PMI_Mariano_Ramos_Practica_II_v4_Mejorado.docx" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm transition-all" title="Descargar Documento Word (.docx) en formato APA 7">
+        <a href="PMI_Mariano_Ramos_Practica_II_v5_1.docx" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm transition-all" title="Descargar Documento Word (.docx) en formato APA 7">
           <i class="fa-solid fa-file-word"></i>
           <span>Descargar Word APA 7</span>
         </a>
@@ -166,7 +166,7 @@
           </button>
           <button onclick="switchAppTab('informe')" id="tab-btn-informe" class="app-nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-muted hover:text-forest hover:bg-white">
             <i class="fa-solid fa-book-open"></i>
-            <span>6. Documento PMI v4 Completo</span>
+            <span>6. Documento PMI v5.1 Completo</span>
           </button>
         </nav>
       </div>
@@ -404,10 +404,10 @@
             </div>
           </div>
 
-          <!-- Semáforo de Indicadores del PMI (Tabla 14) -->
+          <!-- Semáforo de Indicadores del PMI (Tabla 18) -->
           <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-forest">Semáforo de Metas PMI 2027 (Tabla 14)</h3>
+              <h3 class="text-base font-bold text-forest">Semáforo de Metas PMI 2027 (Tabla 18)</h3>
               <button onclick="resetAppStorage()" class="text-[11px] text-muted hover:text-ochre underline" title="Restaurar datos base del repositorio">Restablecer datos base</button>
             </div>
             <div id="dashboard-metas-list" class="space-y-2.5 text-xs">
@@ -491,7 +491,7 @@
       <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-lg font-bold text-forest">Cartera de Entidades Receptoras y Mapa de Actores (Tabla 13 del PMI)</h3>
+            <h3 class="text-lg font-bold text-forest">Cartera de Entidades Receptoras del Territorio (Tablas 12 y 13 del PMI)</h3>
             <p class="text-xs text-muted">Permite actualizar el estado de formalización en SEE/DETyFP, cupos disponibles y generar el modelo de Acta Acuerdo.</p>
           </div>
           <div class="flex items-center gap-2">
@@ -511,7 +511,7 @@
               <tr class="bg-forest text-white">
                 <th class="py-3 px-4 font-semibold">Actor / Entidad</th>
                 <th class="py-3 px-3 font-semibold">Rol / Ubicación</th>
-                <th class="py-3 px-3 font-semibold text-center">Interés / Influencia</th>
+                <th class="py-3 px-3 font-semibold">Posición / Recursos / Incidencia</th>
                 <th class="py-3 px-3 font-semibold text-center">Cupos PP</th>
                 <th class="py-3 px-3 font-semibold">Estado Convenio / Acta</th>
                 <th class="py-3 px-3 font-semibold text-right">Acciones</th>
@@ -520,6 +520,47 @@
             <tbody id="actores-tbody" class="divide-y divide-borderWarm">
               <!-- Renderizado dinámico -->
             </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tablas 13 y 14 del PMI v5.1: actores y gobernabilidad -->
+      <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ochre">Momento estratégico (Matus, 1987) · Apartado 6.a</span>
+          <h3 class="text-lg font-bold text-forest">Matriz de Mapeo de Actores y Gobernabilidad (Tabla 13)</h3>
+          <p class="text-xs text-muted">Intereses, recursos críticos, posición y capacidad de incidencia de cada actor sobre las causas críticas C1 a C6 (Tabla 11). No se identifican actores opositores declarados.</p>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-borderWarm">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-forest text-white">
+                <th class="py-2.5 px-3 font-semibold">Actor clave</th>
+                <th class="py-2.5 px-3 font-semibold">Intereses en el problema</th>
+                <th class="py-2.5 px-3 font-semibold">Recursos críticos que maneja</th>
+                <th class="py-2.5 px-3 font-semibold">Posición</th>
+                <th class="py-2.5 px-3 font-semibold">Capacidad de incidencia</th>
+              </tr>
+            </thead>
+            <tbody id="matriz-actores-tbody" class="divide-y divide-borderWarm"></tbody>
+          </table>
+        </div>
+
+        <div class="pt-2">
+          <h3 class="text-lg font-bold text-forest">Gobernabilidad de la Escuela sobre las Causas Críticas (Tabla 14)</h3>
+          <p class="text-xs text-muted">Alta sobre lo que la escuela maneja directamente (designaciones, tiempos, articulación curricular); menor sobre lo que depende de otros actores (refrendo ministerial, cupos, transporte).</p>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-borderWarm">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-forest text-white">
+                <th class="py-2.5 px-3 font-semibold">Causa crítica</th>
+                <th class="py-2.5 px-3 font-semibold">Actores que la controlan</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Gobernabilidad</th>
+                <th class="py-2.5 px-3 font-semibold">Orientación estratégica</th>
+              </tr>
+            </thead>
+            <tbody id="gobernabilidad-tbody" class="divide-y divide-borderWarm"></tbody>
           </table>
         </div>
       </div>
@@ -559,9 +600,9 @@
       <!-- Calendario Agroproductivo de Burruyacú sincronizado con el Ciclo Escolar -->
       <div class="bg-white p-6 rounded-2xl border border-borderWarm shadow-sm space-y-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-sage">Sincronización Tiempo Escolar – Tiempo Productivo (Tabla 11 y Tabla 15)</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Sincronización Tiempo Escolar – Tiempo Productivo (Tablas 16, 17 y 19)</span>
           <h3 class="text-lg sm:text-xl font-bold text-forest">Calendario Agroproductivo de Burruyacú y Cronograma Operativo 2027</h3>
-          <p class="text-xs text-muted">Supera el desfasaje entre el calendario escolar y los ciclos biológicos de granos (44,3% provincial) y citricultura en Burruyacú. Haz clic en el estado de cada actividad del PMI para actualizar su progreso.</p>
+          <p class="text-xs text-muted">Supera el desfasaje entre el calendario escolar y los ciclos biológicos de granos (44,3% provincial) y citricultura en Burruyacú. Hacé clic en el estado de cada acción o hito para actualizar su avance.</p>
         </div>
 
         <!-- Matriz de Sincronización Agroproductiva por Bimestre -->
@@ -598,18 +639,29 @@
           </div>
         </div>
 
-        <!-- Tabla 15 Interactiva (Gantt Bimestral con check de estado) -->
-        <div class="overflow-x-auto rounded-xl border border-borderWarm mt-4">
+        <!-- Tablas 16 y 19: programación operativa y Gantt mensual con hitos -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-muted mt-4">
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3.5 h-3.5 rounded bg-forest/80"></span>Mes de ejecución programada</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3.5 h-3.5 rounded bg-ochre"></span>▲ Mes en que se verifica el hito</span>
+          <span>El receso invernal de julio no interrumpe las PP externas ya acordadas.</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-borderWarm">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-forest text-white">
-                <th class="py-2.5 px-4 font-semibold">Actividad del Cronograma PMI 2027 (Tabla 15)</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Feb-Mar</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Abr-May</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Jun-Jul</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Ago-Sep</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Oct-Nov</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Dic</th>
+                <th class="py-2.5 px-3 font-semibold">Cód. · Acción (Tabla 16)</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Feb</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Mar</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Abr</th>
+                <th class="py-2.5 px-1 text-center font-semibold">May</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Jun</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Jul</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Ago</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Sep</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Oct</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Nov</th>
+                <th class="py-2.5 px-1 text-center font-semibold">Dic</th>
+                <th class="py-2.5 px-2 text-center font-semibold">Hito</th>
                 <th class="py-2.5 px-3 text-center font-semibold">Estado</th>
               </tr>
             </thead>
@@ -618,6 +670,13 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Tabla 17: hitos de gestión y medios de verificación -->
+        <div class="pt-2">
+          <h3 class="text-base font-bold text-forest">Hitos de Gestión y Medios de Verificación (Tabla 17)</h3>
+          <p class="text-xs text-muted">Un hito es un resultado tangible y verificable, no una tarea. Si un hito no se alcanza en el mes previsto, se revisan las acciones previas y se reprograman las siguientes.</p>
+        </div>
+        <div id="hitos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
     </section>
 
@@ -703,7 +762,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- MÓDULO 5: PRESENTACIÓN INTERACTIVA DEL PMI MEJORADO (10 SLIDES)     -->
+    <!-- MÓDULO 5: PRESENTACIÓN INTERACTIVA DEL PMI v5.1 (11 SLIDES)     -->
     <!-- =================================================================== -->
     <section id="panel-presentacion" class="app-tab-panel space-y-4">
       <!-- Barra de Progreso y Controles Superiores de Diapositivas -->
@@ -722,14 +781,15 @@
             <option value="7">Slide 7: Identificación del Nudo Crítico (Tabla 11)</option>
             <option value="8">Slide 8: Objetivos 2027 y Diseño de la App Institucional</option>
             <option value="9">Slide 9: Mapa de 11 Actores y Productos Esperados</option>
-            <option value="10">Slide 10: Monitoreo con Línea de Base 2026 y Cronograma 2027</option>
+            <option value="10">Slide 10: Gobernabilidad, Programación e Hitos de Gestión</option>
+            <option value="11">Slide 11: Monitoreo con Línea de Base 2026 y Metas 2027</option>
           </select>
           <button onclick="nextSlide()" id="btn-next-slide" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold transition-colors">
             Siguiente<i class="fa-solid fa-chevron-right ml-1"></i>
           </button>
         </div>
         <div class="flex items-center gap-3">
-          <span id="slide-counter-badge" class="text-xs font-bold text-ochre">Diapositiva 1 / 10</span>
+          <span id="slide-counter-badge" class="text-xs font-bold text-ochre">Diapositiva 1 / 11</span>
           <button onclick="switchAppTab('informe')" class="text-xs font-bold text-forest hover:underline">
             <i class="fa-solid fa-book-open mr-1"></i>Ver Documento Completo
           </button>
@@ -745,11 +805,11 @@
               <span class="inline-block px-3 py-1 rounded-full bg-ochre/25 border border-ochre/50 text-ochreLight text-xs font-bold uppercase tracking-wider mb-1.5">
                 Proyecto de Mejora en la ETP – ISET · Ministerio de Educación de Tucumán
               </span>
-              <p class="text-xs text-white/80">Profesorado en Educación Secundaria de la Modalidad Técnico Profesional (Res. Min. N.º 1400/5 MEd)</p>
+              <p class="text-xs text-white/80">Res. Min. N.º 1400/5 MEd</p>
             </div>
             <div class="text-right">
               <span class="text-xs font-bold uppercase tracking-widest text-sageLight block">Práctica II · Trabajo Final Integrador</span>
-              <span class="text-xs text-white/70">Versión 4 Mejorada con Datos Oficiales DETyFP 2026</span>
+              <span class="text-xs text-white/70">Versión 5.1 con Datos Oficiales DETyFP 2026</span>
             </div>
           </div>
 
@@ -784,7 +844,7 @@
               <span class="text-xs font-bold uppercase text-ochre">01 · Fundamentación Normativa y Registros DETyFP 2026</span>
               <h2 class="text-2xl font-bold text-forest">Marco Legal y Estado Real de Formalización en el Repositorio</h2>
             </div>
-            <span class="text-xs font-bold text-muted">2 / 10</span>
+            <span class="text-xs font-bold text-muted">2 / 11</span>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-4">
             <div class="lg:col-span-7 space-y-3 text-xs sm:text-sm">
@@ -816,7 +876,7 @@
               <p class="text-[11px] text-white/70 pt-3 border-t border-white/15">Fuente: Informe PP 2026 y Oferta Educativa DETyFP.</p>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 2 del PMI Mejorado.</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 2 del PMI v5.1.</div>
         </div>
 
         <!-- SLIDE 3 -->
@@ -826,7 +886,7 @@
               <span class="text-xs font-bold uppercase text-ochre">02 · Marco Teórico y Metodológico</span>
               <h2 class="text-2xl font-bold text-forest">Planificación Estratégica Situacional (Matus, 1987)</h2>
             </div>
-            <span class="text-xs font-bold text-muted">3 / 10</span>
+            <span class="text-xs font-bold text-muted">3 / 11</span>
           </div>
           <div class="my-auto py-4 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
@@ -866,7 +926,7 @@
               </div>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tabla 1 del PMI Mejorado.</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tabla 1 del PMI v5.1.</div>
         </div>
 
         <!-- SLIDE 4 -->
@@ -876,7 +936,7 @@
               <span class="text-xs font-bold uppercase text-ochre">03.1 · Caracterización Institucional y Matrícula Real (DETyFP 2026b)</span>
               <h2 class="text-2xl font-bold text-forest">Pirámide de Matrícula y Repitencia en la E.A. Mariano Ramos (Tabla 2)</h2>
             </div>
-            <span class="text-xs font-bold text-muted">4 / 10</span>
+            <span class="text-xs font-bold text-muted">4 / 11</span>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto py-3">
             <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-borderWarm">
@@ -915,7 +975,7 @@
               </div>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 2 y 6 del PMI Mejorado (Fuente: Relevamiento de Oferta Educativa DETyFP 2026b).</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 2 y 6 del PMI v5.1 (Fuente: Relevamiento de Oferta Educativa DETyFP 2026b).</div>
         </div>
 
         <!-- SLIDE 5 -->
@@ -925,7 +985,7 @@
               <span class="text-xs font-bold uppercase text-ochre">03.2 · Diagnóstico Demográfico y Productivo (Censo INDEC 2022)</span>
               <h2 class="text-2xl font-bold text-forest">Burruyacú y La Ramada: Juventud y Concentración Agraria (Tabla 3)</h2>
             </div>
-            <span class="text-xs font-bold text-muted">5 / 10</span>
+            <span class="text-xs font-bold text-muted">5 / 11</span>
           </div>
           <div class="my-auto py-4 space-y-4">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -964,7 +1024,7 @@
               </div>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tabla 3 del PMI Mejorado (INDEC, 2023a; Bolsa de Comercio de Rosario, 2018; Del Castillo y Garay, 2023).</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tabla 3 del PMI v5.1 (INDEC, 2023a; Bolsa de Comercio de Rosario, 2018; Del Castillo y Garay, 2023).</div>
         </div>
 
         <!-- SLIDE 6 -->
@@ -974,7 +1034,7 @@
               <span class="text-xs font-bold uppercase text-ochre">03.4 y 03.5 · Nivel Educativo y Mercado de Trabajo Rural</span>
               <h2 class="text-2xl font-bold text-forest">Brecha Socioeducativa y Empleo Agropecuario Asalariado (Tablas 7 a 9)</h2>
             </div>
-            <span class="text-xs font-bold text-muted">6 / 10</span>
+            <span class="text-xs font-bold text-muted">6 / 11</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto py-3 text-xs">
             <div class="p-5 rounded-2xl bg-cream border border-borderWarm space-y-2.5">
@@ -997,7 +1057,7 @@
               </ul>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 4, 7, 8 y 9 del PMI Mejorado (INDEC, 2023b, 2024).</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 4, 7, 8 y 9 del PMI v5.1 (INDEC, 2023b, 2024).</div>
         </div>
 
         <!-- SLIDE 7 -->
@@ -1007,7 +1067,7 @@
               <span class="text-xs font-bold uppercase text-ochre">04 · Identificación del Problema (Nudo Crítico)</span>
               <h2 class="text-2xl font-bold text-forest">Enunciado del Problema Central, Causas y Efectos (Tabla 11)</h2>
             </div>
-            <span class="text-xs font-bold text-muted">7 / 10</span>
+            <span class="text-xs font-bold text-muted">7 / 11</span>
           </div>
           <div class="my-auto py-3 space-y-3 text-xs">
             <div class="p-4 rounded-xl bg-forest text-white border-l-8 border-ochre">
@@ -1017,12 +1077,14 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
-                <p class="font-bold text-ochre uppercase mb-1">Causas Verificadas</p>
-                <ul class="space-y-1 list-disc pl-4 text-ink/90">
-                  <li>Formalización parcial: solo 1 acta en SEE (Coop. Unión y Progreso); APRONOR, INTA y EEAOC sin acta registrada para la escuela.</li>
-                  <li>Ausencia de referente de PP con herramientas de coordinación.</li>
-                  <li>Desajuste entre calendario escolar y ciclos biológicos/productivos.</li>
-                  <li>Falta de trazabilidad digital unificada de las 200 hs reloj y rúbricas.</li>
+                <p class="font-bold text-ochre uppercase mb-1">Causas Críticas (C1 a C6)</p>
+                <ul class="space-y-1 pl-1 text-ink/90">
+                  <li><strong>C1.</strong> Formalización parcial: solo 1 acta en SEE (Coop. Unión y Progreso); APRONOR, INTA y EEAOC dependen de gestiones personales.</li>
+                  <li><strong>C2.</strong> Ausencia de referente de PP con tiempo y herramientas asignadas.</li>
+                  <li><strong>C3.</strong> Escasa articulación entre los espacios curriculares y lo que se hace en la entidad.</li>
+                  <li><strong>C4.</strong> Calendario escolar desfasado de los ciclos biológicos y productivos.</li>
+                  <li><strong>C5.</strong> Falta de sistema digital unificado de las 200 hs, bitácoras, rúbricas y egresados.</li>
+                  <li><strong>C6.</strong> Restricciones de transporte rural y financiamiento.</li>
                 </ul>
               </div>
               <div class="p-3.5 rounded-xl bg-cream border border-borderWarm">
@@ -1031,12 +1093,14 @@
                   <li>Fragilidad de plazas externas ante cambios de personal.</li>
                   <li>Desarticulación entre los 4 proyectos internos y las prácticas externas.</li>
                   <li>Menor motivación en el tramo crítico de desgranamiento (3.º a 5.º año).</li>
-                  <li>Imposibilidad de medir el impacto de las PP en la inserción laboral.</li>
+                  <li>Prácticas a destiempo respecto de la labor productiva real.</li>
+                  <li>Dificultad para certificar capacidades y auditar la Res. Min. N.º 0071/5.</li>
+                  <li>Menos horas efectivas de práctica externa sin circuitos locales (Ruta Prov. 317).</li>
                 </ul>
               </div>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 4 y Tabla 11 del PMI Mejorado.</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 4 y Tabla 11 del PMI v5.1.</div>
         </div>
 
         <!-- SLIDE 8 -->
@@ -1046,7 +1110,7 @@
               <span class="text-xs font-bold uppercase text-ochre">05 · Objetivos del Proyecto (Momento Normativo)</span>
               <h2 class="text-2xl font-bold text-forest">Objetivo General y Tres Ejes Operativos 2027</h2>
             </div>
-            <span class="text-xs font-bold text-muted">8 / 10</span>
+            <span class="text-xs font-bold text-muted">8 / 11</span>
           </div>
           <div class="my-auto py-4 space-y-4 text-xs">
             <div class="p-4 rounded-xl bg-cream border-2 border-forest/20">
@@ -1073,27 +1137,28 @@
               </div>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 5 y Tabla 12 del PMI Mejorado.</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Sección 5 y Tabla 12 del PMI v5.1.</div>
         </div>
 
         <!-- SLIDE 9 -->
         <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="9">
           <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
             <div>
-              <span class="text-xs font-bold uppercase text-ochre">06.b y 08 · Mapa de Actores y Productos Tangibles</span>
-              <h2 class="text-2xl font-bold text-forest">11 Actores Territoriales y 7 Productos del Dispositivo (Tabla 13)</h2>
+              <span class="text-xs font-bold uppercase text-ochre">06.a y 08 · Mapa de Actores y Productos Tangibles</span>
+              <h2 class="text-2xl font-bold text-forest">11 Actores Clave y 7 Productos del Dispositivo (Tabla 13)</h2>
             </div>
-            <span class="text-xs font-bold text-muted">9 / 10</span>
+            <span class="text-xs font-bold text-muted">9 / 11</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto py-3 text-xs">
             <div class="p-4 rounded-xl bg-cream border border-borderWarm space-y-2">
               <h3 class="font-bold text-forest text-sm">Alianzas en el Eje Ruta Prov. 317 y Burruyacú</h3>
               <ul class="space-y-1.5 text-ink/90 list-disc pl-4">
-                <li><strong>Coop. Unión y Progreso Ltda.:</strong> Acta firmada en SEE (a 1,26 km, 10 cupos).</li>
-                <li><strong>APRONOR (La Ramada de Abajo):</strong> Expo Apronor + red de productores de granos.</li>
-                <li><strong>EEAOC e INTA:</strong> Ensayos, laboratorio, citricultura y sanidad vegetal.</li>
-                <li><strong>Comuna Rural La Ramada y La Cruz:</strong> Logística y movilidad estudiantil.</li>
-                <li><strong>Misión Monotécnica N.º 11 (CUE 9001567) e Inst. Sup. Burruyacú:</strong> Articulación con Formación Profesional local y Tecnicatura Agropecuaria.</li>
+                <li><strong>Aliados con control directo:</strong> equipo directivo, referente de PP y tutores, docentes e instructores de «La Agronomía».</li>
+                <li><strong>Coop. Unión y Progreso Ltda.:</strong> aliado; acta firmada en SEE (a 1,26 km, 10 cupos), requiere renovación.</li>
+                <li><strong>APRONOR:</strong> aliado con vínculo activo sin acta (Expo Apronor + red de productores).</li>
+                <li><strong>INTA y EEAOC:</strong> neutrales, vínculo informal; requieren convenio (ensayos y sanidad vegetal).</li>
+                <li><strong>DETyFP y Supervisión Circuito I:</strong> aliado decisivo para el refrendo en SEE (C1).</li>
+                <li><strong>Comuna, familias, productores y empacadoras:</strong> neutrales; inciden en transporte (C6) y nuevas plazas. Sin opositores declarados.</li>
               </ul>
             </div>
             <div class="p-4 rounded-xl bg-forest text-white space-y-2">
@@ -1109,17 +1174,61 @@
               </ol>
             </div>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Secciones 6.b y 8 del PMI Mejorado.</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Apartado 6.a (Tabla 13) y sección 8 del PMI v5.1.</div>
         </div>
 
-        <!-- SLIDE 10 -->
+        <!-- SLIDE 10 (nueva en v5.1) -->
         <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="10">
           <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
             <div>
-              <span class="text-xs font-bold uppercase text-ochre">06.c y 07 · Monitoreo con Línea de Base 2026 y Metas 2027</span>
-              <h2 class="text-2xl font-bold text-forest">Matriz de Indicadores Verificados (Tabla 14)</h2>
+              <span class="text-xs font-bold uppercase text-ochre">06.a, 06.b y 06.c · Momentos Estratégico y Táctico-Operacional</span>
+              <h2 class="text-2xl font-bold text-forest">Gobernabilidad, Perfil de Estrategias e Hitos de Gestión</h2>
             </div>
-            <span class="text-xs font-bold text-muted">10 / 10</span>
+            <span class="text-xs font-bold text-muted">10 / 11</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto py-3 text-xs">
+            <div class="p-4 rounded-xl bg-cream border border-borderWarm space-y-2">
+              <h3 class="font-bold text-forest text-sm">Gobernabilidad sobre las causas (Tabla 14)</h3>
+              <ul class="space-y-1 text-ink/90">
+                <li><span class="px-1.5 rounded bg-sageLight text-forest font-bold">Alta</span> C2 referente · C3 articulación · C5 sistema digital</li>
+                <li><span class="px-1.5 rounded bg-ochreLight text-ochre font-bold">Media</span> C1 actas (refrenda la DETyFP) · C4 calendario</li>
+                <li><span class="px-1.5 rounded bg-red-100 text-red-700 font-bold">Baja</span> C6 transporte y financiamiento</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-borderWarm space-y-2">
+              <h3 class="font-bold text-forest text-sm">Perfil de estrategias (Tabla 15)</h3>
+              <ul class="space-y-1 text-ink/90 list-disc pl-4">
+                <li><strong>Producción:</strong> mapa de actores, jornada curricular, banco de proyectos, App y bitácora.</li>
+                <li><strong>Regulación:</strong> actas DETyFP, protocolo de PP, doble firma de horas, rúbrica, Ley N.º 25.326.</li>
+                <li><strong>Inversión:</strong> traslado y seguros (INET), EPP, insumos, dispositivos y alojamiento web.</li>
+                <li><strong>Articulación:</strong> actas vía DETyFP, Comuna, INTA/EEAOC, Portal Provincial y red de egresados.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-forest text-white space-y-2">
+              <h3 class="font-bold text-ochreLight text-sm">8 hitos de gestión 2027 (Tablas 16 y 17)</h3>
+              <ol class="space-y-0.5 text-white/90">
+                <li><strong>H1 Feb</strong> · referente y tutores designados</li>
+                <li><strong>H2 Abr</strong> · App operativa con 13 practicantes</li>
+                <li><strong>H3 Abr</strong> · protocolo de PP aprobado</li>
+                <li><strong>H4 May</strong> · banco de proyectos y calendario</li>
+                <li><strong>H5 Jun</strong> · 4 actas firmadas en SEE</li>
+                <li><strong>H6 Sep</strong> · 2 nuevas actas acuerdo</li>
+                <li><strong>H7 Nov</strong> · 13 practicantes con 200 hs</li>
+                <li><strong>H8 Dic</strong> · informe anual socializado</li>
+              </ol>
+            </div>
+          </div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 14 a 17 y 19 del PMI v5.1.</div>
+        </div>
+
+        <!-- SLIDE 11 -->
+        <div class="slide-panel flex-col justify-between flex-grow p-8 sm:p-10" data-slide="11">
+          <div class="border-b border-borderWarm pb-3 flex justify-between items-center">
+            <div>
+              <span class="text-xs font-bold uppercase text-ochre">06.c y 07 · Monitoreo con Línea de Base 2026 y Metas 2027</span>
+              <h2 class="text-2xl font-bold text-forest">Matriz de Indicadores Verificados (Tabla 18)</h2>
+            </div>
+            <span class="text-xs font-bold text-muted">11 / 11</span>
           </div>
           <div class="my-auto py-3 overflow-x-auto rounded-xl border border-borderWarm">
             <table class="w-full text-left border-collapse text-xs">
@@ -1168,30 +1277,36 @@
                   <td class="py-2 px-3 font-bold text-sage">Reducción de ≥ 5 pp en desgranamiento</td>
                   <td class="py-2 px-3">Anual</td>
                 </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold">Hitos de gestión alcanzados en plazo</td>
+                  <td class="py-2 px-3">Sin programación por hitos</td>
+                  <td class="py-2 px-3 font-bold text-forest">8 de 8 hitos (≥ 6 en el mes previsto)</td>
+                  <td class="py-2 px-3">Mensual</td>
+                </tr>
               </tbody>
             </table>
           </div>
-          <div class="text-xs text-muted border-t border-borderWarm pt-2">Tablas 14 y 15 del PMI Mejorado.</div>
+          <div class="text-xs text-muted border-t border-borderWarm pt-2">Apartado 6.c y Tabla 18 del PMI v5.1.</div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- MÓDULO 6: VISOR DEL DOCUMENTO PMI v4 MEJORADO COMPLETO              -->
+    <!-- MÓDULO 6: VISOR DEL DOCUMENTO PMI v5.1 COMPLETO                       -->
     <!-- =================================================================== -->
     <section id="panel-informe" class="app-tab-panel space-y-6">
       <div class="bg-white p-5 rounded-2xl border border-borderWarm shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-ochre">Trabajo Final Integrador · Práctica II (Versión 4 Mejorada)</span>
-          <h2 class="text-xl font-bold text-forest">Documento Académico Completo en Formato APA 7 (15 Tablas Verificadas)</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-ochre">Trabajo Final Integrador · Práctica II (Versión 5.1)</span>
+          <h2 class="text-xl font-bold text-forest">Documento Académico Completo en Formato APA 7 (19 Tablas Verificadas)</h2>
           <p class="text-xs text-muted">Integra la totalidad de los datos oficiales del repositorio de la DETyFP y del Censo INDEC 2022.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <a href="PMI_Mariano_Ramos_Practica_II_Mejorado.pdf" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ochre hover:bg-ochre/90 text-white text-xs font-bold shadow-sm">
+          <a href="PMI_Mariano_Ramos_Practica_II_v5_1.pdf" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ochre hover:bg-ochre/90 text-white text-xs font-bold shadow-sm">
             <i class="fa-solid fa-file-pdf"></i>
-            <span>Descargar PDF (23 págs.)</span>
+            <span>Descargar PDF (29 págs.)</span>
           </a>
-          <a href="PMI_Mariano_Ramos_Practica_II_v4_Mejorado.docx" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm">
+          <a href="PMI_Mariano_Ramos_Practica_II_v5_1.docx" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs font-bold shadow-sm">
             <i class="fa-solid fa-file-word"></i>
             <span>Descargar Word (.docx)</span>
           </a>
@@ -1204,7 +1319,7 @@
 
       <!-- Visor Embebido del Documento APA 7 Completo -->
       <div class="bg-white rounded-2xl border border-borderWarm shadow-sm overflow-hidden">
-        <iframe src="pmi-mariano-ramos-apa7-print.html" title="Documento PMI Mejorado en formato APA 7" class="w-full h-[800px] border-0"></iframe>
+        <iframe src="pmi-mariano-ramos-apa7-print.html" title="Documento PMI v5.1 en formato APA 7" class="w-full h-[800px] border-0"></iframe>
       </div>
     </section>
 
@@ -1238,20 +1353,25 @@
         </div>
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="font-bold text-forest block mb-1">Interés</label>
-            <select id="act-interes" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
-              <option value="Alto">Alto</option>
-              <option value="Medio">Medio</option>
-              <option value="A relevar">A relevar</option>
+            <label class="font-bold text-forest block mb-1">Posición frente al problema (Tabla 13)</label>
+            <select id="act-posicion" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option>Aliado</option>
+              <option>Neutral</option>
+              <option>Neutral (a relevar)</option>
+              <option>Reticente</option>
             </select>
           </div>
           <div>
-            <label class="font-bold text-forest block mb-1">Influencia</label>
-            <select id="act-influencia" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
-              <option value="Alta">Alta</option>
-              <option value="Media">Media</option>
-              <option value="Baja">Baja</option>
+            <label class="font-bold text-forest block mb-1">Capacidad de incidencia</label>
+            <select id="act-incidencia" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
+              <option>Sí</option>
+              <option selected>Parcial</option>
+              <option>No (fuera del control de la escuela)</option>
             </select>
+          </div>
+          <div class="col-span-full">
+            <label class="font-bold text-forest block mb-1">Recursos críticos que maneja</label>
+            <input type="text" id="act-recursos" placeholder="Ej. Económico / organizativo (cupos, instalaciones)" class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream">
           </div>
           <div>
             <label class="font-bold text-forest block mb-1">Cupos PP</label>
@@ -1552,7 +1672,7 @@
       </div>
       <div class="flex items-center gap-3">
         <a href="index.html" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold">Portal Provincial DETyFP</a>
-        <a href="PMI_Mariano_Ramos_Practica_II_Mejorado.pdf" download class="px-3 py-1.5 rounded-lg bg-ochre text-white font-bold">PDF PMI v4</a>
+        <a href="PMI_Mariano_Ramos_Practica_II_v5_1.pdf" download class="px-3 py-1.5 rounded-lg bg-ochre text-white font-bold">PDF PMI v5.1</a>
       </div>
     </div>
   </footer>
@@ -1564,7 +1684,7 @@
   <!-- LÓGICA DE DATOS Y ESTADO PERSISTENTE DE LA APP MARIANO RAMOS          -->
   <!-- ===================================================================== -->
   <script>
-    const STORAGE_KEY = 'mr_pmi_app_v4_data';
+    const STORAGE_KEY = 'mr_pmi_app_v5_1_data';
 
     // Datos iniciales verificados a partir de Oferta Educativa - 08 - 02.xlsx y Copia de Informe PP 2026.xlsx
     const INITIAL_DATA = {
@@ -1576,8 +1696,9 @@
           ubicacion: 'Ruta Prov. 317 Km 7,5, La Ramada de Abajo',
           lat: -26.681762,
           lng: -64.934997,
-          interes: 'Alto',
-          influencia: 'Alta',
+          posicion: 'Aliado',
+          recursos: 'Económico / organizativo (10 cupos, instalaciones de acopio)',
+          incidencia: 'Parcial (requiere renovación del acta)',
           cupos: 10,
           estado: 'Firmado en SEE',
           contacto: 'Consejo de Administración · Orden DETyFP N.º 75',
@@ -1590,8 +1711,9 @@
           ubicacion: 'Ruta Prov. 317 Km 9,5, La Ramada de Abajo',
           lat: -26.678500,
           lng: -64.918000,
-          interes: 'Alto',
-          influencia: 'Alta',
+          posicion: 'Aliado (vínculo activo sin acta)',
+          recursos: 'Económico / organizativo (red de productores, exposición)',
+          incidencia: 'Parcial (requiere articulación vía DETyFP)',
           cupos: 6,
           estado: 'En trámite DETyFP 2027',
           contacto: 'Comisión Directiva APRONOR',
@@ -1604,8 +1726,9 @@
           ubicacion: 'Av. William Cross 3150, Las Talitas / Red de Ensayos Burruyacú',
           lat: -26.789265,
           lng: -65.190203,
-          interes: 'Medio',
-          influencia: 'Alta',
+          posicion: 'Neutral (vínculo informal)',
+          recursos: 'Cognitivo / técnico-científico (parcelas de ensayo, laboratorios)',
+          incidencia: 'Parcial (requiere convenio)',
           cupos: 4,
           estado: 'En trámite DETyFP 2027',
           contacto: 'Dirección de Vinculación Tecnológica EEAOC',
@@ -1618,8 +1741,9 @@
           ubicacion: 'Cobertura territorial Burruyacú / Este Tucumano',
           lat: -26.652000,
           lng: -64.885000,
-          interes: 'Medio',
-          influencia: 'Alta',
+          posicion: 'Neutral (vínculo informal)',
+          recursos: 'Cognitivo / técnico-científico (parcelas de ensayo, laboratorios)',
+          incidencia: 'Parcial (requiere convenio)',
           cupos: 4,
           estado: 'En trámite DETyFP 2027',
           contacto: 'Equipo de Extensión Rural INTA',
@@ -1632,8 +1756,9 @@
           ubicacion: 'La Ramada, Depto. Burruyacú',
           lat: -26.688500,
           lng: -64.948000,
-          interes: 'Medio',
-          influencia: 'Media',
+          posicion: 'Neutral',
+          recursos: 'Económico / logístico (transporte hacia predios y exposiciones)',
+          incidencia: 'Parcial (requiere articulación; incide en C6)',
           cupos: 2,
           estado: 'Institucional / Aliado',
           contacto: 'Comisionado Comunal La Ramada y La Cruz',
@@ -1646,8 +1771,9 @@
           ubicacion: 'Corredor Ruta Prov. 304 y Ruta Prov. 317 (Burruyacú)',
           lat: -26.595000,
           lng: -64.865000,
-          interes: 'A relevar',
-          influencia: 'Media',
+          posicion: 'Neutral (a relevar)',
+          recursos: 'Económico (nuevas plazas de práctica)',
+          incidencia: 'No (fuera del control de la escuela)',
           cupos: 4,
           estado: 'Potencial a relevar',
           contacto: 'Red de Productores Citrícolas y Granarios',
@@ -1660,8 +1786,9 @@
           ubicacion: 'La Ramada, Depto. Burruyacú',
           lat: -26.686000,
           lng: -64.943500,
-          interes: 'Medio',
-          influencia: 'Baja',
+          posicion: 'Vinculación local (Tabla 12)',
+          recursos: 'Formación profesional y oficios en La Ramada',
+          incidencia: 'Fuera de la matriz de la Tabla 13',
           cupos: 0,
           estado: 'Institucional / Aliado',
           contacto: 'Prof. María Casuchelli (Directora · Tel. 381-4010141)',
@@ -1674,8 +1801,9 @@
           ubicacion: 'Villa Burruyacú, Depto. Burruyacú',
           lat: -26.498500,
           lng: -64.742000,
-          interes: 'Medio',
-          influencia: 'Baja',
+          posicion: 'Continuidad de estudios (apartado 3.3)',
+          recursos: 'Tecnicatura en Administración Agropecuaria',
+          incidencia: 'Fuera de la matriz de la Tabla 13',
           cupos: 0,
           estado: 'Institucional / Aliado',
           contacto: 'Coordinación Tecnicatura Superior en Administración Agropecuaria',
@@ -1798,31 +1926,77 @@
         { id: 'EGR-05', nombre: 'Maximiliano Argañaraz', cohorte: '2024', destino: 'Producción Familiar / Cuenta Propia', detalle: 'Producción hortícola y avícola familiar en La Ramada de Abajo vinculada a feria local' }
       ],
       cronograma: [
-        { id: 1, act: '1. Presentación del PMI, designación del referente de PP y lanzamiento de la App', bims: [1,0,0,0,0,0], estado: 'Listo para Feb 2027' },
-        { id: 2, act: '2. Validación de línea de base (13 alumnos de 7.º año 2027) y relevamiento de vínculos', bims: [1,1,0,0,0,0], estado: 'Línea base 2026 cargada' },
-        { id: 3, act: '3. Mapa de actores, participación en Expo Apronor y mesas con entidades', bims: [1,1,0,0,0,0], estado: 'Programado' },
-        { id: 4, act: '4. Firma y registro en SEE de convenios y actas acuerdo (Coop., APRONOR, INTA, EEAOC)', bims: [0,1,1,0,0,0], estado: '1 firmada / 3 en gestión' },
-        { id: 5, act: '5. Jornada institucional de articulación curricular (Ciclo Superior y «La Agronomía»)', bims: [0,1,0,0,0,0], estado: 'Programado' },
-        { id: 6, act: '6. Diseño de proyectos formativos (4 internos + externos) y Calendario Agroproductivo', bims: [0,1,1,0,0,0], estado: '8 proyectos diseñados' },
-        { id: 7, act: '7. Desarrollo de las PP con seguimiento tutorial (200 hs reloj por alumno)', bims: [0,1,1,1,1,0], estado: 'En ejecución' },
-        { id: 8, act: '8. Registro semanal en Bitácora Digital y monitoreo mensual en la App', bims: [0,1,1,1,1,0], estado: 'Activo en App' },
-        { id: 9, act: '9. Evaluación conjunta con rúbricas y encuestas de valoración', bims: [0,0,0,1,1,0], estado: 'Rúbrica activa' },
-        { id: 10, act: '10. Primera encuesta digital de seguimiento a egresados', bims: [0,0,0,1,1,0], estado: '5 egresados relevados' },
-        { id: 11, act: '11. Informe anual de evaluación y jornada de socialización con entidades', bims: [0,0,0,0,1,1], estado: 'Programado Dic 2027' }
+        { id: 1, cod: '2.1', act: 'Designación del referente de PP y de los docentes tutores (1:20)', resp: 'Equipo directivo', plazo: 'Feb', meses: [2,0,0,0,0,0,0,0,0,0,0], hito: 'H1', estado: 'Programado 2027' },
+        { id: 2, cod: '1.1', act: 'Validación de la línea de base (13 practicantes 2027) y relevamiento de vínculos', resp: 'Equipo directivo y referente de PP', plazo: 'Feb-Mar', meses: [1,1,0,0,0,0,0,0,0,0,0], hito: '', estado: 'Línea de base 2026 cargada' },
+        { id: 3, cod: '1.2', act: 'Actualización del mapa georreferenciado de actores', resp: 'Referente de PP y equipo del PMI', plazo: 'Mar', meses: [0,1,0,0,0,0,0,0,0,0,0], hito: '', estado: 'Programado 2027' },
+        { id: 4, cod: '2.2', act: 'Jornada institucional de articulación curricular (ciclo superior y «La Agronomía»)', resp: 'Referente de PP, docentes e instructores', plazo: 'Mar', meses: [0,1,0,0,0,0,0,0,0,0,0], hito: '', estado: 'Programado 2027' },
+        { id: 5, cod: '1.4', act: 'Elaboración de actas acuerdo (modelos DETyFP) y elevación a Supervisión', resp: 'Referente de PP y equipo directivo', plazo: 'Mar-Abr', meses: [0,1,1,0,0,0,0,0,0,0,0], hito: '', estado: 'Programado 2027' },
+        { id: 6, cod: '2.3', act: 'Redacción y aprobación del Protocolo institucional de PP', resp: 'Referente de PP y equipo directivo', plazo: 'Mar-Abr', meses: [0,1,2,0,0,0,0,0,0,0,0], hito: 'H3', estado: 'Programado 2027' },
+        { id: 7, cod: '3.1', act: 'Puesta en marcha de la App y capacitación de tutores y estudiantes', resp: 'Referente de PP y equipo del PMI', plazo: 'Mar-Abr', meses: [0,1,2,0,0,0,0,0,0,0,0], hito: 'H2', estado: 'Programado 2027' },
+        { id: 8, cod: '1.3', act: 'Mesas de trabajo con entidades y participación en Expo Apronor', resp: 'Equipo directivo, referente de PP y estudiantes', plazo: 'Abr', meses: [0,0,1,0,0,0,0,0,0,0,0], hito: '', estado: 'Programado 2027' },
+        { id: 9, cod: '2.4', act: 'Banco de proyectos formativos y Calendario Agroproductivo-Escolar 2027', resp: 'Docentes, instructores y referentes de entidades', plazo: 'Abr-May', meses: [0,0,1,2,0,0,0,0,0,0,0], hito: 'H4', estado: 'Programado 2027' },
+        { id: 10, cod: '1.5', act: 'Firma y registro en SEE: renovación Coop. Unión y Progreso; APRONOR, INTA y EEAOC', resp: 'Equipo directivo, Supervisión Circuito I y DETyFP', plazo: 'May-Jun', meses: [0,0,0,1,2,0,0,0,0,0,0], hito: 'H5', estado: '1 firmada / 3 en gestión' },
+        { id: 11, cod: '1.6', act: 'Seguro escolar y ART; convenio con la Comuna e incorporación de 2 nuevas entidades', resp: 'Equipo directivo y referente de PP', plazo: 'Jun-Sep', meses: [0,0,0,0,1,1,1,2,0,0,0], hito: 'H6', estado: 'Programado 2027' },
+        { id: 12, cod: '2.5', act: 'Desarrollo de las PP con seguimiento tutorial (200 hs reloj por alumno)', resp: 'Docentes tutores y referentes externos', plazo: 'Jun-Nov', meses: [0,0,0,0,1,1,1,1,1,1,0], hito: '', estado: 'Programado 2027' },
+        { id: 13, cod: '3.2', act: 'Registro semanal en Bitácora Digital y monitoreo mensual en el tablero', resp: 'Estudiantes, tutores y referente de PP', plazo: 'Jun-Nov', meses: [0,0,0,0,1,1,1,1,1,2,0], hito: 'H7', estado: 'Programado 2027' },
+        { id: 14, cod: '3.3', act: 'Evaluación conjunta con rúbricas (tutor y referente externo)', resp: 'Docentes tutores y referentes externos', plazo: 'Oct-Nov', meses: [0,0,0,0,0,0,0,0,1,1,0], hito: '', estado: 'Programado 2027' },
+        { id: 15, cod: '3.4', act: 'Encuestas de valoración y primer relevamiento digital de egresados', resp: 'Referente de PP', plazo: 'Oct-Nov', meses: [0,0,0,0,0,0,0,0,1,1,0], hito: '', estado: 'Programado 2027' },
+        { id: 16, cod: '3.5', act: 'Informe anual de evaluación y jornada de socialización con entidades', resp: 'Equipo directivo y referente de PP', plazo: 'Nov-Dic', meses: [0,0,0,0,0,0,0,0,0,1,2], hito: 'H8', estado: 'Programado 2027' }
+      ],
+      hitos: [
+        { id: 'H1', resultado: 'Referente de PP y docentes tutores designados (relación 1:20)', mes: 'Feb', verificacion: 'Disposición interna firmada por la dirección', estado: 'Pendiente' },
+        { id: 'H2', resultado: 'Aplicación institucional operativa con los 13 practicantes registrados', mes: 'Abr', verificacion: 'Reporte de usuarios activos de la App', estado: 'Pendiente' },
+        { id: 'H3', resultado: 'Protocolo institucional de PP aprobado', mes: 'Abr', verificacion: 'Protocolo firmado por la dirección y notificado al personal', estado: 'Pendiente' },
+        { id: 'H4', resultado: 'Banco de proyectos formativos y Calendario Agroproductivo-Escolar 2027 aprobados', mes: 'May', verificacion: 'Proyectos formativos firmados por tutores y dirección', estado: 'Pendiente' },
+        { id: 'H5', resultado: 'Actas acuerdo con Coop. Unión y Progreso (renovada), APRONOR, INTA y EEAOC firmadas', mes: 'Jun', verificacion: 'Actas registradas en SEE / padrón DETyFP', estado: 'Pendiente' },
+        { id: 'H6', resultado: 'Al menos dos nuevas entidades con acta acuerdo suscripta', mes: 'Sep', verificacion: 'Actas registradas en SEE / padrón DETyFP', estado: 'Pendiente' },
+        { id: 'H7', resultado: 'Los 13 practicantes con 200 horas reloj validadas', mes: 'Nov', verificacion: 'Planilla de trazabilidad horaria exportada de la App', estado: 'Pendiente' },
+        { id: 'H8', resultado: 'Informe anual de evaluación aprobado y socializado', mes: 'Dic', verificacion: 'Informe firmado y acta de la jornada de socialización', estado: 'Pendiente' }
       ]
     };
+
+
+    // Datos fijos del PMI v5.1 (no editables desde la app)
+    // Tabla 13: matriz de mapeo de actores y gobernabilidad
+    const MATRIZ_ACTORES = [
+      { actor: 'Equipo directivo (Prof. M. P. Orse)', intereses: 'Ordenar las PP, garantizar la titulación de la cohorte y cumplir la Res. Min. N.º 0071/5', recursos: 'Político-institucional / organizativo (designaciones, firma, uso de tiempos y espacios)', posicion: 'Aliado', incidencia: 'Sí (control directo sobre C2, C3 y parte de C4)' },
+      { actor: 'Referente de PP y docentes tutores (a designar)', intereses: 'Contar con tiempo, herramientas y criterios comunes para el seguimiento', recursos: 'Organizativo / cognitivo (planificación, tutoría, registro)', posicion: 'Aliado', incidencia: 'Sí (control directo sobre C3 y C5)' },
+      { actor: 'Docentes del ciclo superior e instructores de «La Agronomía»', intereses: 'Vincular los 4 proyectos internos con los contenidos sin sobrecargar la tarea', recursos: 'Cognitivo / organizativo (saberes técnicos, predio, pañol, invernadero)', posicion: 'Aliado (con reservas por carga horaria)', incidencia: 'Sí (control directo sobre C3)' },
+      { actor: 'Estudiantes de 6.º y 7.º año', intereses: 'Acreditar las 200 hs, titularse y mejorar su inserción laboral', recursos: 'Organizativo (tiempo, participación, registro en bitácora)', posicion: 'Aliado', incidencia: 'Parcial (dependen del dispositivo escolar)' },
+      { actor: 'Familias', intereses: 'Seguridad, traslado y permanencia de sus hijos', recursos: 'Normativo (autorizaciones para prácticas externas)', posicion: 'Neutral', incidencia: 'Parcial (condicionan C6)' },
+      { actor: 'DETyFP y Supervisión Circuito I', intereses: 'Formalizar las PP y asegurar el cumplimiento normativo en la red ETP', recursos: 'Político / normativo / económico (refrendo en SEE, modelos de actas, seguros, Portal Provincial)', posicion: 'Aliado', incidencia: 'Parcial (requiere gestión ante el nivel central; decisiva en C1)' },
+      { actor: 'Cooperativa Unión y Progreso Ltda.', intereses: 'Formar recursos humanos calificados y sostener su vínculo comunitario', recursos: 'Económico / organizativo (10 cupos, instalaciones de acopio)', posicion: 'Aliado', incidencia: 'Parcial (requiere renovación del acta)' },
+      { actor: 'APRONOR', intereses: 'Contar con jóvenes calificados para sus socios y proyectar la Expo Apronor', recursos: 'Económico / organizativo (red de productores, exposición)', posicion: 'Aliado (vínculo activo sin acta)', incidencia: 'Parcial (requiere articulación vía DETyFP)' },
+      { actor: 'INTA y EEAOC', intereses: 'Extensión y transferencia tecnológica; ensayos y sanidad vegetal', recursos: 'Cognitivo / técnico-científico (parcelas de ensayo, laboratorios)', posicion: 'Neutral (vínculo informal)', incidencia: 'Parcial (requiere convenio)' },
+      { actor: 'Comuna Rural La Ramada y La Cruz', intereses: 'Desarrollo local y empleo de los jóvenes', recursos: 'Económico / logístico (transporte hacia predios y exposiciones)', posicion: 'Neutral', incidencia: 'Parcial (requiere articulación; incide en C6)' },
+      { actor: 'Productores y empacadoras citrícolas', intereses: 'Mano de obra calificada en cosecha y empaque', recursos: 'Económico (nuevas plazas de práctica)', posicion: 'Neutral (a relevar)', incidencia: 'No (fuera del control de la escuela)' }
+    ];
+
+    // Tabla 14: gobernabilidad de la escuela sobre las causas críticas (Tabla 11)
+    const GOBERNABILIDAD = [
+      { causa: 'C1. Formalización parcial de la red externa', controlan: 'DETyFP / SEE y entidades receptoras', gob: 'Media', orientacion: 'La escuela inicia y prepara la documentación; la DETyFP refrenda. Negociar con cada entidad.' },
+      { causa: 'C2. Ausencia de referente de PP', controlan: 'Equipo directivo', gob: 'Alta', orientacion: 'Resolver por disposición interna en el primer mes.' },
+      { causa: 'C3. Escasa articulación curricular', controlan: 'Docentes, instructores y equipo directivo', gob: 'Alta', orientacion: 'Jornada institucional, protocolo y banco de proyectos formativos.' },
+      { causa: 'C4. Calendario escolar desfasado del ciclo productivo', controlan: 'Escuela y Supervisión (calendario escolar provincial)', gob: 'Media', orientacion: 'Calendario Agroproductivo-Escolar dentro del margen institucional.' },
+      { causa: 'C5. Falta de sistema digital de registro', controlan: 'Referente de PP y equipo del PMI; DETyFP (Portal)', gob: 'Alta (Media para la integración al Portal)', orientacion: 'Aplicación propia operativa desde el primer bimestre.' },
+      { causa: 'C6. Transporte rural y financiamiento', controlan: 'Comuna Rural, DETyFP, INET, familias', gob: 'Baja', orientacion: 'Articular apoyo comunal y gestionar financiamiento; priorizar entidades cercanas (Ruta Prov. 317).' }
+    ];
 
     let appData = loadAppData();
     let leafletMap = null;
     let mapMarkers = [];
     let currentProjFilter = 'todos';
     let currentSlide = 1;
-    const totalSlides = 10;
+    const totalSlides = 11;
 
     function loadAppData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (!d.hitos) d.hitos = JSON.parse(JSON.stringify(INITIAL_DATA.hitos));
+          return d;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(INITIAL_DATA));
     }
@@ -1862,7 +2036,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // RENDERIZADO DE KPIS Y SEMÁFORO DE METAS (TABLA 14)
+    // RENDERIZADO DE KPIS Y SEMÁFORO DE METAS (TABLA 18)
     // -------------------------------------------------------------------------
     function renderDashboardMetas() {
       const firmados = appData.actores.filter(a => a.estado === 'Firmado en SEE').length;
@@ -1872,6 +2046,7 @@
       const avgHs = totalPracticantes ? Math.round(totalHs / totalPracticantes) : 0;
       const cumplidos200 = appData.practicantes.filter(p => (Number(p.hsInt) + Number(p.hsExt)) >= 200).length;
       const pct200 = totalPracticantes ? Math.round((cumplidos200 / totalPracticantes) * 100) : 0;
+      const hitosLogrados = (appData.hitos || []).filter(h => h.estado === 'Alcanzado ✓').length;
 
       document.getElementById('kpi-practicantes-count').textContent = totalPracticantes;
       document.getElementById('kpi-horas-promedio').textContent = avgHs;
@@ -1905,6 +2080,12 @@
           val: `${appData.practicantes.filter(p => p.rubrica >= 4).length}/${totalPracticantes} evaluados (Prom. ${(appData.practicantes.reduce((a,b)=>a+Number(b.rubrica),0)/totalPracticantes).toFixed(1)}/5)`,
           pct: 100,
           color: 'bg-forest'
+        },
+        {
+          label: '5. Hitos de gestión alcanzados (Meta: 8 de 8)',
+          val: `${hitosLogrados} de ${appData.hitos.length} hitos (H1 a H8)`,
+          pct: Math.round((hitosLogrados / Math.max(1, appData.hitos.length)) * 100),
+          color: 'bg-ochre'
         }
       ];
 
@@ -1989,7 +2170,7 @@
             <span style="background:${bgColor};color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;">${act.estado}</span>
             <h4 style="font-weight:700;font-size:13px;margin:6px 0 2px;color:#1B4332;">${act.nombre}</h4>
             <p style="font-size:11px;color:#526058;margin:0 0 4px;">${act.ubicacion}</p>
-            <p style="font-size:11px;margin:0;"><strong>Cupos PP:</strong> ${act.cupos} · <strong>Interés/Infl.:</strong> ${act.interes}/${act.influencia}<br>${act.aporte}</p>
+            <p style="font-size:11px;margin:0;"><strong>Cupos PP:</strong> ${act.cupos} · <strong>Posición:</strong> ${act.posicion || '—'}<br>${act.aporte}</p>
           </div>
         `);
         mapMarkers.push(m);
@@ -2026,8 +2207,10 @@
               <p class="font-semibold text-ink">${a.rol}</p>
               <p class="text-[11px] text-muted">${a.ubicacion}</p>
             </td>
-            <td class="py-3 px-3 text-center">
-              <span class="px-2 py-0.5 rounded bg-cream border border-borderWarm text-xs font-semibold">${a.interes} / ${a.influencia}</span>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded bg-cream border border-borderWarm text-xs font-semibold">${a.posicion || '—'}</span>
+              <p class="text-[11px] text-muted mt-1">${a.recursos || ''}</p>
+              <p class="text-[11px] text-ink/80">${a.incidencia ? 'Incidencia: ' + a.incidencia : ''}</p>
             </td>
             <td class="py-3 px-3 text-center font-bold text-forest">${a.cupos}</td>
             <td class="py-3 px-3">
@@ -2080,8 +2263,9 @@
         ubicacion: document.getElementById('act-ubicacion').value.trim(),
         lat: -26.680 + (Math.random() * 0.04 - 0.02),
         lng: -64.930 + (Math.random() * 0.04 - 0.02),
-        interes: document.getElementById('act-interes').value,
-        influencia: document.getElementById('act-influencia').value,
+        posicion: document.getElementById('act-posicion').value,
+        recursos: document.getElementById('act-recursos').value.trim(),
+        incidencia: document.getElementById('act-incidencia').value,
         cupos: parseInt(document.getElementById('act-cupos').value) || 0,
         estado: document.getElementById('act-estado').value,
         contacto: document.getElementById('act-contacto').value.trim(),
@@ -2164,8 +2348,12 @@
       const tbody = document.getElementById('cronograma-tbody');
       tbody.innerHTML = appData.cronograma.map((c, idx) => `
         <tr class="${idx % 2 === 1 ? 'bg-cream/50' : ''}">
-          <td class="py-2.5 px-4 font-medium text-ink">${c.act}</td>
-          ${c.bims.map(b => `<td class="py-2 px-2 text-center">${b ? '<span class="inline-block w-3.5 h-3.5 rounded-full bg-forest"></span>' : ''}</td>`).join('')}
+          <td class="py-2.5 px-3 text-ink min-w-[260px]">
+            <p class="font-medium"><span class="font-bold text-forest">${c.cod || ''}</span> ${c.act}</p>
+            <p class="text-[11px] text-muted">${c.resp || ''}${c.plazo ? ' · ' + c.plazo : ''}</p>
+          </td>
+          ${(c.meses || []).map(m => `<td class="p-0.5 text-center w-9">${m === 2 ? '<span class="block rounded bg-ochre text-white text-[10px] font-bold py-1">▲</span>' : (m ? '<span class="block rounded bg-forest/80 h-5"></span>' : '')}</td>`).join('')}
+          <td class="py-2 px-2 text-center font-bold text-ochre">${c.hito || ''}</td>
           <td class="py-2 px-3 text-center">
             <button onclick="cycleCronogramaEstado(${c.id})" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sageLight text-forest hover:bg-ochreLight hover:text-ochre transition-colors" title="Clic para cambiar estado">
               ${c.estado}
@@ -2173,6 +2361,49 @@
           </td>
         </tr>
       `).join('');
+    }
+
+
+    function renderMatricesEstrategicas() {
+      const posClass = p => p.startsWith('Aliado') ? 'bg-sageLight text-forest' : (p.startsWith('Neutral') ? 'bg-ochreLight text-ochre' : 'bg-gray-100 text-muted');
+      document.getElementById('matriz-actores-tbody').innerHTML = MATRIZ_ACTORES.map((a, i) => `
+        <tr class="${i % 2 === 1 ? 'bg-cream/50' : ''}">
+          <td class="py-2.5 px-3 font-bold text-forest">${a.actor}</td>
+          <td class="py-2.5 px-3">${a.intereses}</td>
+          <td class="py-2.5 px-3 text-ink/85">${a.recursos}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${posClass(a.posicion)}">${a.posicion}</span></td>
+          <td class="py-2.5 px-3">${a.incidencia}</td>
+        </tr>`).join('');
+      const gobClass = g => g.startsWith('Alta') ? 'bg-sageLight text-forest' : (g === 'Media' ? 'bg-ochreLight text-ochre' : 'bg-red-100 text-red-700');
+      document.getElementById('gobernabilidad-tbody').innerHTML = GOBERNABILIDAD.map((g, i) => `
+        <tr class="${i % 2 === 1 ? 'bg-cream/50' : ''}">
+          <td class="py-2.5 px-3 font-bold text-forest">${g.causa}</td>
+          <td class="py-2.5 px-3">${g.controlan}</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${gobClass(g.gob)}">${g.gob}</span></td>
+          <td class="py-2.5 px-3 text-ink/85">${g.orientacion}</td>
+        </tr>`).join('');
+    }
+
+    function renderHitos() {
+      const cls = e => e === 'Alcanzado ✓' ? 'bg-sageLight text-forest border-sage' : (e === 'Reprogramado' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-cream text-muted border-borderWarm');
+      document.getElementById('hitos-grid').innerHTML = appData.hitos.map(h => `
+        <div class="p-3.5 rounded-xl border ${cls(h.estado)} space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-ochre text-white text-[11px] font-bold">▲ ${h.id} · ${h.mes}</span>
+            <button onclick="cycleHitoEstado('${h.id}')" class="text-[11px] font-bold underline" title="Clic para cambiar estado">${h.estado}</button>
+          </div>
+          <p class="text-xs font-semibold text-ink">${h.resultado}</p>
+          <p class="text-[11px] text-muted"><i class="fa-solid fa-clipboard-check mr-1"></i>${h.verificacion}</p>
+        </div>`).join('');
+    }
+
+    function cycleHitoEstado(id) {
+      const states = ['Pendiente', 'Alcanzado ✓', 'Reprogramado'];
+      const h = appData.hitos.find(x => x.id === id);
+      if (h) {
+        h.estado = states[(states.indexOf(h.estado) + 1) % states.length];
+        saveAppData();
+      }
     }
 
     function cycleCronogramaEstado(id) {
@@ -2409,6 +2640,8 @@
       renderActoresTable();
       renderProyectosGrid();
       renderCronogramaTable();
+      renderHitos();
+      renderMatricesEstrategicas();
       renderPracticantesTable();
       renderBitacorasList();
       renderEgresados();
